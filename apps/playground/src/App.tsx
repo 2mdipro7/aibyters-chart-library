@@ -4,90 +4,91 @@ import { ThemeProvider } from '@aibyters/theme';
 import { Sidebar } from './components/Sidebar';
 import { SearchBar } from './components/SearchBar';
 import { ThemeToggle } from './components/ThemeToggle';
-import Overview from './pages/Overview';
+const Overview = lazy(() => import('./pages/Overview'));
 
 // KPI Pages
-import MetricCardPage from './pages/kpi/MetricCardPage';
-import DeltaCardPage from './pages/kpi/DeltaCardPage';
-import TargetCardPage from './pages/kpi/TargetCardPage';
-import SparklineCardPage from './pages/kpi/SparklineCardPage';
-import SeverityCardPage from './pages/kpi/SeverityCardPage';
-import ProgressCardPage from './pages/kpi/ProgressCardPage';
+const MetricCardPage = lazy(() => import('./pages/kpi/MetricCardPage'));
+const DeltaCardPage = lazy(() => import('./pages/kpi/DeltaCardPage'));
+const TargetCardPage = lazy(() => import('./pages/kpi/TargetCardPage'));
+const SparklineCardPage = lazy(() => import('./pages/kpi/SparklineCardPage'));
+const SeverityCardPage = lazy(() => import('./pages/kpi/SeverityCardPage'));
+const ProgressCardPage = lazy(() => import('./pages/kpi/ProgressCardPage'));
 
 // BI Pages
-import LineChartPage from './pages/bi/LineChartPage';
-import AreaChartPage from './pages/bi/AreaChartPage';
-import BarChartPage from './pages/bi/BarChartPage';
-import ColumnChartPage from './pages/bi/ColumnChartPage';
-import ComboChartPage from './pages/bi/ComboChartPage';
-import FunnelChartPage from './pages/bi/FunnelChartPage';
-import DataTablePage from './pages/bi/DataTablePage';
-import WaterfallChartPage from './pages/bi/WaterfallChartPage';
-import MatrixTablePage from './pages/bi/MatrixTablePage';
-import PieChartPage from './pages/bi/PieChartPage';
-import DonutChartPage from './pages/bi/DonutChartPage';
-import RadarChartPage from './pages/bi/RadarChartPage';
-import ScatterChartPage from './pages/bi/ScatterChartPage';
-import BubbleChartPage from './pages/bi/BubbleChartPage';
-import TreemapChartPage from './pages/bi/TreemapChartPage';
-import SankeyChartPage from './pages/bi/SankeyChartPage';
-import RadialBarChartPage from './pages/bi/RadialBarChartPage';
-import StackedAreaChartPage from './pages/bi/StackedAreaChartPage';
-import GaugeChartPage from './pages/bi/GaugeChartPage';
-import TimelineChartPage from './pages/bi/TimelineChartPage';
-import BulletChartPage from './pages/bi/BulletChartPage';
-import PolarAreaChartPage from './pages/bi/PolarAreaChartPage';
-import CompetitivePositioningPage from './pages/bi/CompetitivePositioningPage';
-import SWOTAnalysisPage from './pages/bi/SWOTAnalysisPage';
-import RiskMatrixPage from './pages/bi/RiskMatrixPage';
-import PestleAnalysisPage from './pages/bi/PestleAnalysisPage';
+const LineChartPage = lazy(() => import('./pages/bi/LineChartPage'));
+const AreaChartPage = lazy(() => import('./pages/bi/AreaChartPage'));
+const BarChartPage = lazy(() => import('./pages/bi/BarChartPage'));
+const ColumnChartPage = lazy(() => import('./pages/bi/ColumnChartPage'));
+const ComboChartPage = lazy(() => import('./pages/bi/ComboChartPage'));
+const FunnelChartPage = lazy(() => import('./pages/bi/FunnelChartPage'));
+const DataTablePage = lazy(() => import('./pages/bi/DataTablePage'));
+const WaterfallChartPage = lazy(() => import('./pages/bi/WaterfallChartPage'));
+const MatrixTablePage = lazy(() => import('./pages/bi/MatrixTablePage'));
+const PieChartPage = lazy(() => import('./pages/bi/PieChartPage'));
+const DonutChartPage = lazy(() => import('./pages/bi/DonutChartPage'));
+const RadarChartPage = lazy(() => import('./pages/bi/RadarChartPage'));
+const ScatterChartPage = lazy(() => import('./pages/bi/ScatterChartPage'));
+const BubbleChartPage = lazy(() => import('./pages/bi/BubbleChartPage'));
+const TreemapChartPage = lazy(() => import('./pages/bi/TreemapChartPage'));
+const SankeyChartPage = lazy(() => import('./pages/bi/SankeyChartPage'));
+const RadialBarChartPage = lazy(() => import('./pages/bi/RadialBarChartPage'));
+const StackedAreaChartPage = lazy(() => import('./pages/bi/StackedAreaChartPage'));
+const GaugeChartPage = lazy(() => import('./pages/bi/GaugeChartPage'));
+const TimelineChartPage = lazy(() => import('./pages/bi/TimelineChartPage'));
+const BulletChartPage = lazy(() => import('./pages/bi/BulletChartPage'));
+const PolarAreaChartPage = lazy(() => import('./pages/bi/PolarAreaChartPage'));
+const CompetitivePositioningPage = lazy(() => import('./pages/bi/CompetitivePositioningPage'));
+const SWOTAnalysisPage = lazy(() => import('./pages/bi/SWOTAnalysisPage'));
+const RiskMatrixPage = lazy(() => import('./pages/bi/RiskMatrixPage'));
+const PestleAnalysisPage = lazy(() => import('./pages/bi/PestleAnalysisPage'));
 
 // DS Pages
-import ForecastBandPage from './pages/ds/ForecastBandPage';
-import AnomalyTimelinePage from './pages/ds/AnomalyTimelinePage';
-import HistogramChartPage from './pages/ds/HistogramChartPage';
-import BoxPlotChartPage from './pages/ds/BoxPlotChartPage';
-import HeatmapChartPage from './pages/ds/HeatmapChartPage';
-import ControlChartPage from './pages/ds/ControlChartPage';
-import ViolinChartPage from './pages/ds/ViolinChartPage';
-import CandlestickChartPage from './pages/ds/CandlestickChartPage';
-import VolcanoPlotPage from './pages/ds/VolcanoPlotPage';
+const ForecastBandPage = lazy(() => import('./pages/ds/ForecastBandPage'));
+const AnomalyTimelinePage = lazy(() => import('./pages/ds/AnomalyTimelinePage'));
+const HistogramChartPage = lazy(() => import('./pages/ds/HistogramChartPage'));
+const BoxPlotChartPage = lazy(() => import('./pages/ds/BoxPlotChartPage'));
+const HeatmapChartPage = lazy(() => import('./pages/ds/HeatmapChartPage'));
+const ControlChartPage = lazy(() => import('./pages/ds/ControlChartPage'));
+const ViolinChartPage = lazy(() => import('./pages/ds/ViolinChartPage'));
+const CandlestickChartPage = lazy(() => import('./pages/ds/CandlestickChartPage'));
+const VolcanoPlotPage = lazy(() => import('./pages/ds/VolcanoPlotPage'));
 
 // Geo Pages
-import ChoroplethMapPage from './pages/geo/ChoroplethMapPage';
-import BubbleMapPage from './pages/geo/BubbleMapPage';
-import ConnectionMapPage from './pages/geo/ConnectionMapPage';
-import TileMapPage from './pages/geo/TileMapPage';
+const ChoroplethMapPage = lazy(() => import('./pages/geo/ChoroplethMapPage'));
+const BubbleMapPage = lazy(() => import('./pages/geo/BubbleMapPage'));
+const ConnectionMapPage = lazy(() => import('./pages/geo/ConnectionMapPage'));
+const TileMapPage = lazy(() => import('./pages/geo/TileMapPage'));
 
 // Network Pages
-import NetworkGraphPage from './pages/network/NetworkGraphPage';
-import DependencyTreePage from './pages/network/DependencyTreePage';
-import ChordDiagramPage from './pages/network/ChordDiagramPage';
+const NetworkGraphPage = lazy(() => import('./pages/network/NetworkGraphPage'));
+const DependencyTreePage = lazy(() => import('./pages/network/DependencyTreePage'));
+const ChordDiagramPage = lazy(() => import('./pages/network/ChordDiagramPage'));
 
 // AI Pages
-import InsightCardPage from './pages/ai/InsightCardPage';
-import RecommendationCardPage from './pages/ai/RecommendationCardPage';
+const InsightCardPage = lazy(() => import('./pages/ai/InsightCardPage'));
+const RecommendationCardPage = lazy(() => import('./pages/ai/RecommendationCardPage'));
 
 // Flow Pages
-import FlowDiagramPage from './pages/flow/FlowDiagramPage';
+const FlowDiagramPage = lazy(() => import('./pages/flow/FlowDiagramPage'));
 
-// Infographics Pages
-import InfographicsShowcasePage from './pages/infographics/InfographicsShowcasePage';
 
 // Reconciliation dashboard additions
-import RankedBarChartPage from './pages/bi/RankedBarChartPage';
-import WaffleChartPage from './pages/bi/WaffleChartPage';
-import DivergingBarChartPage from './pages/bi/DivergingBarChartPage';
-import ProgressRingGroupPage from './pages/bi/ProgressRingGroupPage';
-import CompositionBandChartPage from './pages/bi/CompositionBandChartPage';
-import DumbbellChartPage from './pages/bi/DumbbellChartPage';
-import LollipopChartPage from './pages/bi/LollipopChartPage';
-import ParetoChartPage from './pages/bi/ParetoChartPage';
-import SlopeChartPage from './pages/bi/SlopeChartPage';
-import PairedBarChartPage from './pages/bi/PairedBarChartPage';
-import StatusStripChartPage from './pages/bi/StatusStripChartPage';
-import MetricStripPage from './pages/kpi/MetricStripPage';
-import ResponsiveLab from './pages/ResponsiveLab';
+const RankedBarChartPage = lazy(() => import('./pages/bi/RankedBarChartPage'));
+const WaffleChartPage = lazy(() => import('./pages/bi/WaffleChartPage'));
+const DivergingBarChartPage = lazy(() => import('./pages/bi/DivergingBarChartPage'));
+const ProgressRingGroupPage = lazy(() => import('./pages/bi/ProgressRingGroupPage'));
+const CompositionBandChartPage = lazy(() => import('./pages/bi/CompositionBandChartPage'));
+const DumbbellChartPage = lazy(() => import('./pages/bi/DumbbellChartPage'));
+const LollipopChartPage = lazy(() => import('./pages/bi/LollipopChartPage'));
+const ParetoChartPage = lazy(() => import('./pages/bi/ParetoChartPage'));
+const SlopeChartPage = lazy(() => import('./pages/bi/SlopeChartPage'));
+const PairedBarChartPage = lazy(() => import('./pages/bi/PairedBarChartPage'));
+const StatusStripChartPage = lazy(() => import('./pages/bi/StatusStripChartPage'));
+const MetricStripPage = lazy(() => import('./pages/kpi/MetricStripPage'));
+const ResponsiveLab = lazy(() => import('./pages/ResponsiveLab'));
+const AgentStudio = lazy(() => import('./pages/AgentStudio'));
+const AgentCoverage = lazy(() => import('./pages/AgentCoverage'));
+const VisualStoryPage = lazy(() => import('./pages/VisualStory'));
 
 export default function App() {
   const [search, setSearch] = useState('');
@@ -106,8 +107,10 @@ export default function App() {
           </header>
 
           <div className="app-content">
-            <Routes>
+            <Suspense fallback={<p role="status">Loading visualization…</p>}><Routes>
               <Route path="/" element={<Overview />} />
+              <Route path="/ai/coverage" element={<AgentCoverage />} />
+              <Route path="/ai/story" element={<VisualStoryPage />} />
 
               {/* KPI */}
               <Route path="/kpi/metric" element={<MetricCardPage />} />
@@ -174,8 +177,6 @@ export default function App() {
               {/* Flow */}
               <Route path="/flow/diagram" element={<FlowDiagramPage />} />
 
-              {/* Infographics */}
-              <Route path="/infographics/showcase" element={<InfographicsShowcasePage />} />
 
               {/* Reconciliation dashboard additions */}
               <Route path="/bi/rankedbar" element={<RankedBarChartPage />} />
@@ -191,7 +192,8 @@ export default function App() {
               <Route path="/bi/statusstrip" element={<StatusStripChartPage />} />
               <Route path="/kpi/metricstrip" element={<MetricStripPage />} />
               <Route path="/lab/responsive" element={<ResponsiveLab />} />
-            </Routes>
+              <Route path="/ai/studio" element={<AgentStudio />} />
+            </Routes></Suspense>
           </div>
         </main>
       </div>

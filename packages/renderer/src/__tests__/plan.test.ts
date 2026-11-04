@@ -83,13 +83,14 @@ describe("planChart", () => {
     expect(plan.warnings[0]).toMatch(/ghost/);
   });
 
-  it("turns kinds it cannot draw into a table with a warning", () => {
+  it("draws a matrix from long-form row and column dimensions", () => {
     const plan = planChart(
       { kind: "matrix", title: "t", encodings: { rows: ["room"], columns: ["room"], values: ["revenue"] } },
       frame
     );
-    expect(plan.component).toBe("DataTable");
-    expect(plan.warnings[0]).toMatch(/matrix/);
+    expect(plan.component).toBe("MatrixTable");
+    expect(plan.warnings).toEqual([]);
+    expect(plan.props.columns[0].key).toBe("__row");
   });
 
   it("copes with an empty frame", () => {

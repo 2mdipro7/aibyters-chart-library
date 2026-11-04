@@ -22,7 +22,7 @@ const include = ["packages/**/src/**/*.test.{ts,tsx}", "packages/**/src/__tests_
 const exclude = ["**/node_modules/**", "**/dist/**", "apps/**"];
 
 export default defineConfig({
-  resolve: { alias },
+  resolve: { alias: { "@aibyters/renderer/planner": resolve(packagesDir, "renderer/src/planner.ts"), "@aibyters/agent/browser": resolve(packagesDir, "agent/src/browser.tsx"), ...alias } },
   esbuild: { jsx: "automatic" },
   test: {
     passWithNoTests: true,

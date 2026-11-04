@@ -12,16 +12,12 @@ export interface BubbleMapProps {
   className?: string;
 }
 
-const defaultColors = [
-  "#6366f1", "#06b6d4", "#22c55e", "#f59e0b", "#ef4444",
-  "#8b5cf6", "#ec4899", "#14b8a6", "#f97316", "#64748b"
-];
 
 export function BubbleMap({
   title,
   description,
   data,
-  color = defaultColors[0],
+  color = "var(--vi-color-chart-0, #007f82)",
   ...props
 }: BubbleMapProps) {
   
@@ -39,7 +35,7 @@ export function BubbleMap({
                   <Geography
                     key={geo.rsmKey}
                     geography={geo}
-                    fill="var(--vi-color-surface-hover)"
+                    fill="var(--vi-color-surface-grid, #dde7e5)"
                     stroke="var(--vi-color-surface-background)"
                     strokeWidth={0.5}
                     style={{

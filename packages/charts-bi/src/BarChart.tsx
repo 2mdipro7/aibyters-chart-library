@@ -10,6 +10,8 @@ export interface BarChartProps extends BaseChartProps {
   seriesLabels?: Record<string, string>;
   stacked?: boolean;
   percent?: boolean;
+  /** Preserve whole-number axes for counts. */
+  integerTicks?: boolean;
   colorByCategory?: boolean;
   /** Row height in px used to grow the chart with the number of rows when height="auto". Default 32. */
   rowHeight?: number;
@@ -33,7 +35,7 @@ export function BarChart(props: BarChartProps) {
   );
 }
 
-function BarPlot({ ctx, data, index, series, seriesLabels, valueFormatter = DEFAULT_FORMATTER, labelFormatter, stacked = false, percent = false, colorByCategory = false, maxBarSize = 28, sort = "none", dataLabels, onBarClick, colors }: Omit<BarChartProps, CardKey> & { ctx: ChartContextValue; series: ReturnType<typeof buildSeries> }) {
+function BarPlot({ ctx, data, index, series, seriesLabels, valueFormatter = DEFAULT_FORMATTER, labelFormatter, stacked = false, percent = false, integerTicks = false, colorByCategory = false, maxBarSize = 28, sort = "none", dataLabels, onBarClick, colors }: Omit<BarChartProps, CardKey> & { ctx: ChartContextValue; series: ReturnType<typeof buildSeries> }) {
   const keys = series.map((s) => s.key);
   const isStacked = stacked || percent;
   const fmt = percent ? (v: number) => `${Math.round(v * 100)}%` : valueFormatter;
@@ -51,7 +53,7 @@ function BarPlot({ ctx, data, index, series, seriesLabels, valueFormatter = DEFA
     <ResponsiveContainer width="100%" height="100%">
       <RechartsBarChart layout="vertical" data={sorted} margin={layout.margin} stackOffset={percent ? "expand" : "none"} barCategoryGap="20%" barGap={2} maxBarSize={maxBarSize}>
         <CartesianGrid {...gridProps} horizontal={false} />
-        <XAxis type="number" axisLine={false} tickLine={false} tick={axisTick(layout.fontSize)} tickFormatter={fmt} tickCount={layout.tickCount} height={24} />
+        <XAxis type="number" allowDecimals={!integerTicks} axisLine={false} tickLine={false} tick={axisTick(layout.fontSize)} tickFormatter={fmt} tickCount={layout.tickCount} height={24} />
         <YAxis type="category" dataKey={index} axisLine={false} tickLine={false} width={layout.categoryWidth} tick={axisTick(layout.fontSize)} tickFormatter={tickFmt} interval={0} />
         <Tooltip content={rechartsTooltip({ valueFormatter, hidden: ctx.hiddenSeries, nameMap: seriesLabels, labelFormatter, total: isStacked && !percent })} cursor={{ fill: "var(--vi-color-surface-cardHover)", opacity: 0.5 }} />
         {series.map((s, si) => (

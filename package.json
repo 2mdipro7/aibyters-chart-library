@@ -11,9 +11,9 @@
   },
   "scripts": {
     "dev": "pnpm --filter playground dev",
-    "build": "pnpm -r --filter './packages/**' run build",
+    "build": "pnpm -r --filter \"@aibyters/*\" run build",
     "build:playground": "pnpm --filter playground build",
-    "typecheck": "pnpm -r --filter './packages/**' run typecheck",
+    "typecheck": "pnpm -r --filter \"@aibyters/*\" run typecheck",
     "test": "vitest run",
     "test:visual": "node scripts/visual-check.mjs",
     "clean": "pnpm -r run clean",

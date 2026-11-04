@@ -67,10 +67,13 @@ export function ChordDiagram({
   const outerRadius = Math.min(width, height) / 2 - 40;
   const innerRadius = outerRadius - 15;
 
+  const invalid = matrix.length > 100 || matrix.some(row => row.length !== matrix.length || row.some(value => !Number.isFinite(value) || value < 0));
   const { arcs, ribbons } = useMemo(() => {
+    if (invalid) return { arcs: [], ribbons: [] };
     // 1. Calculate row sums and total
     const rowSums = matrix.map(row => row.reduce((a, b) => a + b, 0));
     const total = rowSums.reduce((a, b) => a + b, 0);
+    if (!total) return { arcs: [], ribbons: [] };
 
     // 2. Assign angles for each group (with padding)
     const padding = 2; // degrees
@@ -128,8 +131,9 @@ export function ChordDiagram({
     }
 
     return { arcs: groups, ribbons: ribbonData };
-  }, [matrix]);
+  }, [matrix, invalid]);
 
+  if (invalid) return <WidgetCard title={title} description={description} className={props.className}><p role="alert">Chord diagrams require a square nonnegative finite matrix with at most 100 groups. Aggregate the matrix before rendering.</p></WidgetCard>;
   return (
     <WidgetCard title={title} description={description} className={props.className}>
       <div style={{ width: '100%', height: 350, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>

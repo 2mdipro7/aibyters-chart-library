@@ -1,3 +1,4 @@
+import { layoutDependencyTree } from "./layout-model";
 import { useMemo } from "react";
 import { WidgetCard } from "@aibyters/layout";
 
@@ -35,75 +36,12 @@ export function DependencyTree({
   const width = 800;
   const height = 400;
 
-  // Simple layout computation
-  const rootNode = useMemo(() => {
-    // 1. Calculate max depth and node counts per depth
-    const nodesByDepth: Record<number, any[]> = {};
-    let maxDepth = 0;
-    
-    const assignDepth = (node: any, depth: number) => {
-      if (!nodesByDepth[depth]) nodesByDepth[depth] = [];
-      nodesByDepth[depth].push(node);
-      if (depth > maxDepth) maxDepth = depth;
-      if (node.children) {
-        node.children.forEach((c: any) => assignDepth(c, depth + 1));
-      }
-    };
-    
-    assignDepth(data, 0);
-
-    // 2. Assign positions
-    const buildTree = (node: any, depth: number, indexInLevel: number, totalInLevel: number): TreeNode => {
-      // Calculate x, y based on orientation
-      let x, y;
-      if (orientation === 'horizontal') {
-        const xStep = width / (maxDepth + 1);
-        x = xStep * depth + xStep / 2;
-        const yStep = height / totalInLevel;
-        y = yStep * indexInLevel + yStep / 2;
-      } else {
-        const yStep = height / (maxDepth + 1);
-        y = yStep * depth + yStep / 2;
-        const xStep = width / totalInLevel;
-        x = xStep * indexInLevel + xStep / 2;
-      }
-
-      let builtChildren: TreeNode[] | undefined;
-      if (node.children) {
-        builtChildren = node.children.map((c: any) => {
-          // find this child's index in the global depth list
-          const childLevelList = nodesByDepth[depth + 1];
-          const childGlobalIndex = childLevelList.findIndex(x => x === c);
-          return buildTree(c, depth + 1, childGlobalIndex, childLevelList.length);
-        });
-      }
-
-      return {
-        name: node.name,
-        depth,
-        x,
-        y,
-        children: builtChildren
-      };
-    };
-
-    return buildTree(data, 0, 0, 1);
-  }, [data, orientation, width, height]);
-
-  // Flatten for rendering
-  const nodes: TreeNode[] = [];
-  const edges: { source: TreeNode, target: TreeNode }[] = [];
-
-  const traverse = (node: TreeNode) => {
-    nodes.push(node);
-    if (node.children) {
-      node.children.forEach(c => {
-        edges.push({ source: node, target: c });
-        traverse(c);
-      });
-    }
-  };
-  traverse(rootNode);
+  const layout = useMemo(() => {
+    try { return { ...layoutDependencyTree(data, orientation, width, height), error: undefined }; }
+    catch (error) { return { nodes: [], edges: [], error: (error as Error).message }; }
+  }, [data, orientation]);
+  const { nodes, edges } = layout;
+  if (layout.error) return <WidgetCard title={title} description={description} className={props.className}><p role="alert">{layout.error}</p></WidgetCard>;
 
   const getPath = (source: TreeNode, target: TreeNode) => {
     if (orientation === 'horizontal') {

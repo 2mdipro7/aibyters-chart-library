@@ -1,0 +1,47 @@
+{
+  "name": "@aibyters/charts-governance",
+  "version": "0.1.0",
+  "description": "Exportable PN governance diagrams, renewal calendars and signature charts",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "clean": "rimraf dist"
+  },
+  "dependencies": {
+    "@aibyters/layout": "workspace:*",
+    "@aibyters/charts-bi": "workspace:*",
+    "@aibyters/spec": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^18.2.0 || ^19.0.0",
+    "react-dom": "^18.2.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "recharts": "^2.15.4",
+    "vite": "^5.4.21",
+    "vitest": "^3.2.4"
+  }
+}

@@ -1,3 +1,4 @@
+import { heatmapCellCount, MAX_HEATMAP_CELLS } from "./internal/cell-budget";
 import { useMemo, useRef } from "react";
 import { ChartCard } from "@aibyters/layout";
 import { chartVars, computeCategoryAxisWidth, labelFits, planCategoryTicks, resolveDataLabels, truncateToWidth, type BaseChartProps, type ChartContextValue } from "@aibyters/core";
@@ -35,6 +36,8 @@ const LEGEND_STEPS = 24;
 /** Category × category matrix where each cell's intensity encodes its value. */
 export function HeatmapChart(props: HeatmapChartProps) {
   const [card, plot] = splitCardProps(props);
+  const cells = useMemo(() => heatmapCellCount(props.data ?? [], props.xOrder, props.yOrder), [props.data, props.xOrder, props.yOrder]);
+  if (cells > MAX_HEATMAP_CELLS) return <ChartCard {...card} legend={false} error={`Heatmap requires ${cells.toLocaleString()} cells; the SVG limit is ${MAX_HEATMAP_CELLS.toLocaleString()}. Aggregate categories before rendering.`}>{() => null}</ChartCard>;
   return (
     <ChartCard {...card} legend={false} isEmpty={!props.data || props.data.length === 0} exportData={props.exportData ?? props.data}>
       {(ctx) => <HeatmapBody ctx={ctx} {...plot} />}
@@ -52,8 +55,8 @@ function HeatmapBody({ ctx, data, colorScale = DEFAULT_SCALE, domain, xOrder, yO
   const fmt = (l: string) => (labelFormatter ? labelFormatter(l) : l);
 
   const model = useMemo(() => {
-    const xs = xOrder ? [...xOrder] : [];
-    const ys = yOrder ? [...yOrder] : [];
+    const xs = xOrder ? [...new Set(xOrder)] : [];
+    const ys = yOrder ? [...new Set(yOrder)] : [];
     const xSet = new Set(xs);
     const ySet = new Set(ys);
     let lo = Infinity;

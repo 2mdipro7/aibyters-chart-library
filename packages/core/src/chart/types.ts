@@ -50,6 +50,8 @@ export interface BaseChartProps {
   aspectRatio?: number;
   /** Lower bound for the plot area in px. Default 160. */
   minHeight?: number;
+  /** Override responsive axis/legend font size in px, e.g. 20 for print-resolution exports. */
+  fontSize?: number;
   /** Legend behaviour. `false` hides the legend. */
   legend?: boolean | LegendOptions;
   /** Data label behaviour. `true` = "auto", `false` = "never". */

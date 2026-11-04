@@ -39,7 +39,9 @@ function TreemapPlot({ ctx, data, colors, valueFormatter = DEFAULT_FORMATTER, sh
     const fill = palette[(topIndex >= 0 ? topIndex : index) % palette.length];
     const label = truncateToWidth(String(name ?? ""), width - 8, fs);
     const val = valueFormatter(Number(value) || 0);
-    const showName = labelFits(label, width, height, fs, 4);
+    // Parent tiles sit behind their descendants; their labels otherwise overlap leaf values.
+    const isLeaf = !Array.isArray(p.children) || p.children.length === 0;
+    const showName = isLeaf && labelFits(label, width, height, fs, 4);
     const showVal = showValues && showName && labelFits(val, width, height - fs - 6, fs - 1, 4);
     return (
       <g onClick={() => onNodeClick?.({ name, value })} style={{ cursor: onNodeClick ? "pointer" : "default" }}>

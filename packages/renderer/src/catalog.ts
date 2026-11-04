@@ -1,3 +1,5 @@
+import { EXTENDED_CATALOG } from "./extended-catalog";
+import { CHART_COMPONENTS, BROWSER_CHART_COMPONENTS } from "./capabilities";
 /**
  * What the renderer can draw from query results, described for a model (or a person) choosing a
  * chart. Every entry is a ChartSpec kind that planChart() handles: `encodings` names the roles the
@@ -19,6 +21,9 @@ export interface CatalogRole {
 
 export interface CatalogEntry {
   kind: string;
+  /** Native target; browserOnly kinds are lazily loaded for SSR-safe discovery. */
+  component?: string;
+  browserOnly?: boolean;
   /** When this chart is the right choice, in one line. */
   use: string;
   encodings: Record<string, CatalogRole>;
@@ -33,7 +38,16 @@ export interface CatalogEntry {
 const dim = (note?: string): CatalogRole => ({ type: "dimension", note });
 const measure = (note?: string, extra: Partial<CatalogRole> = {}): CatalogRole => ({ type: "measure", note, ...extra });
 
-export const CATALOG: CatalogEntry[] = [
+const entries: CatalogEntry[] = [
+  ...EXTENDED_CATALOG,
+  { kind: "heatmap", use: "intensity across two categorical axes", rows: "many", encodings: { x: dim(), y: dim(), value: measure() } },
+  { kind: "sankey", use: "positive quantities flowing through an acyclic graph, one row per edge", rows: "many", encodings: { source: dim(), target: dim(), value: measure() } },
+  { kind: "renewals_calendar", use: "renewal events on a Monday-first calendar; ISO YYYY-MM-DD dates", rows: "many", encodings: { date: dim(), name: dim(), status: { type: "dimension", optional: true } }, presentation: { month: ["YYYY-MM"] } },
+  { kind: "policy_diagram", use: "acyclic policy decisions and workflow edges, one row per directed edge", rows: "many", encodings: { source: dim(), target: dim(), label: { type: "dimension", optional: true } } },
+  { kind: "enforcement_flow", use: "PN signature: policy checks through enforcement and escalation, acyclic edges", rows: "many", encodings: { source: dim(), target: dim(), label: { type: "dimension", optional: true } } },
+  { kind: "policy_gate_sankey", use: "PN signature: volumes passing or failing policy gates, positive acyclic edges", rows: "many", encodings: { source: dim(), target: dim(), value: measure() } },
+  { kind: "roi_waterfall", use: "PN signature: signed investment, savings and benefit changes leading to ROI total", rows: "many", encodings: { x: dim(), y: measure() } },
+  { kind: "governance_scorecard", use: "PN signature: governance metrics and their positive targets; larger values mean progress", rows: "many", encodings: { name: dim(), value: measure(), target: measure(), status: { type: "dimension", optional: true } } },
   // One number
   { kind: "metric", use: "a single figure (total revenue, bookings today)", rows: "one", encodings: { value: measure() } },
   { kind: "delta", use: "one figure compared with an earlier one (this month vs last month)", rows: "one", encodings: { value: measure("current"), comparison: measure("earlier") } },
@@ -70,4 +84,10 @@ export const CATALOG: CatalogEntry[] = [
   { kind: "table", use: "lists of records or anything with many columns", rows: "many", encodings: { columns: { type: "any", many: true } } },
 ];
 
-export const catalogVersion = 1;
+export const CATALOG = entries.map(entry => {
+  const component = CHART_COMPONENTS[entry.kind as keyof typeof CHART_COMPONENTS];
+  const encodings = ["line", "area", "bar", "column", "stacked_area"].includes(entry.kind) ? { ...entry.encodings, color: { type: "dimension" as const, optional: true } } : entry.encodings;
+  return { ...entry, encodings, component, browserOnly: BROWSER_CHART_COMPONENTS.has(component) };
+});
+
+export const catalogVersion = 3;

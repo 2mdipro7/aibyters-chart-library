@@ -8,7 +8,7 @@ import { resolveLegend, type BaseChartProps, type SeriesDescriptor } from "./typ
 import { useSeriesVisibility } from "./useSeriesVisibility";
 
 export interface ChartFrameProps
-  extends Pick<BaseChartProps, "height" | "aspectRatio" | "minHeight" | "legend" | "loading" | "error" | "emptyMessage" | "ariaLabel" | "animate" | "footer" | "style" | "className"> {
+  extends Pick<BaseChartProps, "height" | "aspectRatio" | "minHeight" | "fontSize" | "legend" | "loading" | "error" | "emptyMessage" | "ariaLabel" | "animate" | "footer" | "style" | "className"> {
   /** Series shown in the legend. Omit or pass [] for single-series charts. */
   series?: SeriesDescriptor[];
   /** Optional trailing values per legend item (e.g. "42%"). */
@@ -40,6 +40,7 @@ export function ChartFrame({
   height = DEFAULT_HEIGHT,
   aspectRatio = 16 / 9,
   minHeight = 160,
+  fontSize,
   legend,
   series = [],
   legendValues,
@@ -59,7 +60,12 @@ export function ChartFrame({
   const { width, height: measuredHeight } = useContainerSize(plotRef);
   const isTouch = useIsTouchDevice();
   const reducedMotion = usePrefersReducedMotion();
-  const settings = useMemo(() => responsiveSettings(width, isTouch), [width, isTouch]);
+  const settings = useMemo(() => {
+    const responsive = responsiveSettings(width, isTouch);
+    return fontSize !== undefined && Number.isFinite(fontSize) && fontSize > 0
+      ? { ...responsive, fontSize: Math.min(64, fontSize) }
+      : responsive;
+  }, [width, isTouch, fontSize]);
   // Animate on first paint only: a resize, orientation change or legend toggle must not replay
   // the mount animation (it reads as flicker and costs battery on mobile).
   const [settled, setSettled] = useState(false);

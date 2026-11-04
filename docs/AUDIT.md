@@ -1,5 +1,7 @@
 # Library audit — September 2026
 
+Historical findings below describe the September snapshot. For the current architecture and setup, see [Developer handoff](DEVELOPER_HANDOFF.md). The five fixed-content conceptual infographics and their package were removed in November 2026.
+
 Scope: every package under `packages/`, the playground, the build and publishing setup, and a
 reproduction of the "legend and data labels overlap when the library is adopted in another app"
 report. The reproduction used a Vite host **without Tailwind**, a 3-column dashboard grid

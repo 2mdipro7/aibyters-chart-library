@@ -1,4 +1,7 @@
+import type { ExtendedChartKind, ExtendedChartSpec } from "./extended-chart-spec";
 export type ChartKind =
+  | ExtendedChartKind
+  | "heatmap" | "sankey" | "renewals_calendar" | "policy_diagram" | "enforcement_flow" | "policy_gate_sankey" | "roi_waterfall" | "governance_scorecard"
   | "metric"
   | "delta"
   | "target"
@@ -105,6 +108,9 @@ export type LineSpec = BaseSpec & {
   };
   presentation?: {
     curve?: "linear" | "smooth" | "step";
+    yDomain?: [number | "auto", number | "auto"];
+    showDots?: boolean | "auto";
+    referenceLines?: Array<{ y: number; label?: string; color?: string; dashed?: boolean }>;
   };
 };
 
@@ -212,6 +218,7 @@ export type FunnelSpec = BaseSpec & {
 
 export type ForecastSpec = BaseSpec & {
   kind: "forecast";
+  presentation?: { seriesLabels?: Record<string, string> };
   encodings: {
     time: string;
     actual: string;
@@ -223,6 +230,7 @@ export type ForecastSpec = BaseSpec & {
 
 export type AnomalySpec = BaseSpec & {
   kind: "anomaly";
+  presentation?: { seriesLabels?: Record<string, string> };
   encodings: {
     time: string;
     value: string;
@@ -285,9 +293,21 @@ export type ProgressRingsSpec = BaseSpec & {
 export type GaugeSpec = BaseSpec & {
   kind: "gauge";
   encodings: { value: string; max?: string; target?: string };
+  presentation?: { min?: number; max?: number; target?: number; caption?: string; sweep?: 180 | 270; bands?: Array<{ to: number; color: string; label?: string }> };
 };
 
+export type HeatmapSpec = BaseSpec & { kind: "heatmap"; encodings: { x: string; y: string; value: string }; presentation?: { domain?: [number, number]; xOrder?: string[]; yOrder?: string[]; valueLabel?: string; colorScale?: { min: string; max: string } } };
+/** One row per directed edge. Sankey values must be positive; graphs must be acyclic. */
+export type SankeySpec = BaseSpec & { kind: "sankey" | "policy_gate_sankey"; encodings: { source: string; target: string; value: string } };
+export type PolicyDiagramSpec = BaseSpec & { kind: "policy_diagram" | "enforcement_flow"; encodings: { source: string; target: string; label?: string } };
+/** Dates use YYYY-MM-DD; month defaults to the first valid event, never the system clock. */
+export type RenewalsCalendarSpec = BaseSpec & { kind: "renewals_calendar"; encodings: { date: string; name: string; status?: string }; presentation?: { month?: string } };
+export type RoiWaterfallSpec = BaseSpec & { kind: "roi_waterfall"; encodings: { x: string; y: string } };
+export type GovernanceScorecardSpec = BaseSpec & { kind: "governance_scorecard"; encodings: { name: string; value: string; target: string; status?: string } };
+
 export type ChartSpec =
+  | ExtendedChartSpec
+  | HeatmapSpec | SankeySpec | PolicyDiagramSpec | RenewalsCalendarSpec | RoiWaterfallSpec | GovernanceScorecardSpec
   | MetricSpec
   | DeltaSpec
   | TargetSpec

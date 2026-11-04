@@ -37,7 +37,7 @@ export function ConnectionMap({
                   <Geography
                     key={geo.rsmKey}
                     geography={geo}
-                    fill="var(--vi-color-surface-hover)"
+                    fill="var(--vi-color-surface-grid, #dde7e5)"
                     stroke="var(--vi-color-surface-background)"
                     strokeWidth={0.5}
                     style={{

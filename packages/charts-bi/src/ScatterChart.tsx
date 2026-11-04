@@ -1,3 +1,4 @@
+import { groupScatterRows } from "./internal/groupScatterRows";
 import { ScatterChart as RechartsScatterChart, Scatter, XAxis, YAxis, ZAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from "recharts";
 import { ChartCard } from "@aibyters/layout";
 import { computeAxisWidth, rechartsTooltip, resolveColors, type BaseChartProps, type ChartContextValue, type SeriesDescriptor } from "@aibyters/core";
@@ -42,7 +43,8 @@ function ScatterPlot({ ctx, data, xKey, yKey, sizeKey, groupKey, nameKey, xLabel
   const yWidth = computeAxisWidth(data.map((d) => Number(d[yKey])), fy, { fontSize: fs });
   const sizes = sizeKey ? data.map((d) => Number(d[sizeKey])).filter(Number.isFinite) : [];
   const zRange: [number, number] = [Math.PI * sizeRange[0] ** 2, Math.PI * sizeRange[1] ** 2];
-  const groupsData = series.length ? series.map((s) => ({ s, rows: data.filter((d) => String(d[groupKey!]) === s.key) })) : [{ s: { key: "__all", label: "", color: palette[0], shape: "circle" as const }, rows: data }];
+  const grouped = groupKey ? groupScatterRows(data, groupKey) : undefined;
+  const groupsData = series.length ? series.map((s) => ({ s, rows: grouped?.get(s.key) ?? [] })) : [{ s: { key: "__all", label: "", color: palette[0], shape: "circle" as const }, rows: data }];
   const r = ctx.isTouch ? 6 : 4;
   return (
     <ResponsiveContainer width="100%" height="100%">
@@ -50,7 +52,7 @@ function ScatterPlot({ ctx, data, xKey, yKey, sizeKey, groupKey, nameKey, xLabel
         <CartesianGrid {...gridProps} />
         <XAxis dataKey={xKey} type="number" name={xLabel ?? xKey} axisLine={false} tickLine={false} tick={axisTick(fs)} tickFormatter={fx} tickCount={ctx.settings.tickCount} height={xLabel ? 36 : 24} label={xLabel ? { value: xLabel, position: "insideBottom", offset: -4, fill: "var(--vi-color-text-secondary)", fontSize: fs } : undefined} />
         <YAxis dataKey={yKey} type="number" name={yLabel ?? yKey} axisLine={false} tickLine={false} width={yWidth + (yLabel ? 14 : 0)} tick={axisTick(fs)} tickFormatter={fy} tickCount={ctx.settings.tickCount} label={yLabel ? { value: yLabel, angle: -90, position: "insideLeft", fill: "var(--vi-color-text-secondary)", fontSize: fs } : undefined} />
-        {sizeKey && <ZAxis dataKey={sizeKey} type="number" range={zRange} domain={[Math.min(...sizes, 0), Math.max(...sizes, 1)]} name={sizeKey} />}
+        {sizeKey && <ZAxis dataKey={sizeKey} type="number" range={zRange} domain={[sizes.reduce((a, b) => Math.min(a, b), 0), sizes.reduce((a, b) => Math.max(a, b), 1)]} name={sizeKey} />}
         {!sizeKey && <ZAxis range={[Math.PI * r * r, Math.PI * r * r]} />}
         <Tooltip
           cursor={{ strokeDasharray: "3 3", stroke: "var(--vi-color-surface-border)" }}

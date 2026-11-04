@@ -1,76 +1,102 @@
 # AI Byters Visual Intelligence Library
 
-Enterprise-grade React chart and dashboard components that drop into **any** platform:
-no CSS framework required, themed entirely through CSS variables, responsive from 320 px phones
-to wall displays, accessible, SSR-safe, and free of runtime network calls.
+React charts, maps, diagrams and document exports for products and their AI agents. The validated agent catalog covers **69 native analytical kinds**, including violin and volcano plots, gauges, treemaps, heatmaps, maps, workflows, renewals calendars and governance visuals.
 
-**60+ components** across seven packages:
+Use native React components directly, send declarative JSON through the agent SDK, or compose a multi-scene visual story. Word, PDF, PowerPoint and Excel exports contain chart images with editable surrounding text or source cells. They are genuine files, not native editable Office chart objects.
 
-| Package | Contents |
-|---|---|
-| `@aibyters/charts-kpi` | Metric, Delta, Target, Sparkline, Severity, Progress cards, **MetricStrip** |
-| `@aibyters/charts-bi` | Line, Area, Stacked Area, Bar, Column, Combo, Pie, Donut, Radar, Radial Bar, Scatter, Bubble, Treemap, Sankey, Funnel, Waterfall, Gauge, Bullet, Polar Area, Timeline, Data Table, Matrix Table, SWOT, PESTLE, Risk Matrix, Competitive Positioning, **Ranked Bar, Waffle, Diverging Bar, Progress Ring Group, Composition Band, Dumbbell, Lollipop, Pareto, Slope, Paired Bar, Status Strip** |
-| `@aibyters/charts-ds` | Forecast Band, Anomaly Timeline, Histogram, Box Plot, Violin, Heatmap, Control Chart, Candlestick, Volcano |
-| `@aibyters/charts-geo` | Choropleth, Bubble Map, Connection Map, Tile Map |
-| `@aibyters/charts-network` | Network Graph, Dependency Tree, Chord Diagram |
-| `@aibyters/charts-ai` | Insight Card, Recommendation Card |
-| `@aibyters/charts-flow` / `charts-infographics` | Flow diagrams and showcase infographics |
-| `@aibyters/layout`, `@aibyters/theme`, `@aibyters/core`, `@aibyters/spec`, `@aibyters/tokens` | Card/grid layout, theming, chart primitives, formatters, design tokens |
+## Run locally
 
-## Why it does not overlap, clip or break in your app
+Use **Node 24** and **pnpm 10.33.0** for the verified development setup. This revision was checked with Node 24.15.0. The root manifest declares Node >=18.18 and pnpm >=9; the Chrome smoke scripts require Node 22+.
 
-Every chart renders through `ChartCard` → `ChartFrame` (`@aibyters/core`):
+From the repository root, these commands work in PowerShell and POSIX shells:
 
-- the **legend is HTML outside the SVG**, so it never steals plot height or spills into the next widget;
-- **axis widths are measured** from the formatted ticks, so `$1.2M` is never clipped;
-- **category labels rotate or thin out** based on the real slot width;
-- **data labels are drawn only when they fit** (pie labels are placed outside with leader lines and collision resolution);
-- **breakpoints come from the container width**, not the viewport, with touch-size targets and reduced-motion support;
-- **no Tailwind, no fonts, no telemetry** — inline styles + `--vi-*` variables with literal fallbacks.
+```sh
+npm install --global pnpm@10.33.0
+pnpm install --frozen-lockfile
+pnpm build
+pnpm dev
+```
 
-See [docs/ADOPTION.md](./docs/ADOPTION.md) for integration, [docs/AUDIT.md](./docs/AUDIT.md) for
-the findings that drove this design, and [INSTALL.md](./INSTALL.md) for a quick start.
+Open the URL printed by Vite, normally `http://localhost:5173`. Useful routes:
 
-## Quick start
+| Route | Purpose |
+| --- | --- |
+| `/#/ai/studio` | Declarative requests, PN governance examples and document export |
+| `/#/ai/story` | Linked regional filtering, evidence/action scenes and four-format report export |
+| `/#/ai/coverage` | Execute every catalog example through the browser adapter |
+| `/#/lab/responsive` | Inspect charts at narrow and wide container sizes |
+
+No AI-provider API key is needed for these local examples. Read the [developer handoff](docs/DEVELOPER_HANDOFF.md) for architecture, host integration and verification.
+
+## Choose the integration
+
+| Package | Responsibility |
+| --- | --- |
+| `@aibyters/charts-kpi`, `charts-bi`, `charts-ds` | KPI cards, business charts, tables and statistical visuals |
+| `@aibyters/charts-geo`, `charts-network`, `charts-flow`, `charts-ai` | Geographic maps, relationships, workflows and insight/recommendation cards |
+| `@aibyters/charts-governance` | Calendar, policy diagram, enforcement flow, policy-gate Sankey, ROI waterfall and scorecard |
+| `@aibyters/core`, `layout`, `tokens`, `theme` | Chart frames, layout, design tokens and scoped themes |
+| `@aibyters/spec`, `renderer` | Typed data/spec contract, catalog, planner and native component rendering |
+| `@aibyters/agent` | JSON validation, recommendations, SDK, Fetch-compatible endpoints and visual stories |
+| `@aibyters/documents` | In-memory DOCX/PDF/XLSX/PPTX composition |
+| `@aibyters/engines` | Opt-in ECharts GL, deck.gl, D3 and ELK adapters |
+| `@aibyters/embed` | Script-based integration for non-React pages |
+
+The five fixed-content conceptual infographics and their package have been removed. They are not data-driven chart kinds. The remaining visualization catalog supports 69 kinds.
 
 ```tsx
-import "@aibyters/theme/styles.css";
-import { ThemeProvider } from "@aibyters/theme";
-import { MetricStrip } from "@aibyters/charts-kpi";
-import { LineChart, DonutChart, RankedBarChart } from "@aibyters/charts-bi";
-import { Grid } from "@aibyters/layout";
+import '@aibyters/theme/styles.css';
+import { ThemeProvider } from '@aibyters/theme';
+import { LineChart } from '@aibyters/charts-bi';
 
-export function Dashboard() {
-  return (
-    <ThemeProvider theme="system" unstyled>
-      <Grid columns={3} minColumnWidth={320}>
-        <LineChart title="AUM by region" data={rows} index="month" categories={["NA", "EMEA", "APAC"]} valueFormatter={usd} />
-        <DonutChart title="Holdings outcome" data={outcomes} dataKey="count" nameKey="status" centerValue="595" centerLabel="need review" legend={{ position: "right" }} />
-        <RankedBarChart title="Which assets account for the gap?" data={assetGaps} valueFormatter={usd} highlightTop={3} />
-      </Grid>
-    </ThemeProvider>
-  );
+const rows = [{ month: 'Jan', revenue: 12 }, { month: 'Feb', revenue: 15 }];
+
+export function RevenueChart() {
+  return <ThemeProvider theme="light">
+    <LineChart title="Revenue" data={rows} index="month" categories={['revenue']} />
+  </ThemeProvider>;
 }
 ```
 
-## Development
+An agent can discover inputs with `getAgentManifest()` or the catalog endpoint, validate with `prepareVisualization()`, and render through a host adapter. Server-only planning uses `@aibyters/renderer/planner` without importing browser chart components.
 
-```bash
-pnpm install
-pnpm dev            # playground at http://localhost:5173 (includes /#/lab/responsive)
-pnpm typecheck      # all packages from source
-pnpm test           # unit tests (label collision, axis sizing, scales, formatters)
-pnpm build          # ES + CJS + d.ts for every package, topological order
-pnpm build:playground && pnpm test:visual   # screenshots at 360/768/1280 px
+```ts
+import { createVisualizationClient } from '@aibyters/agent';
+const client = createVisualizationClient({ baseUrl: '/visualizations' });
+const options = await client.recommend('distribution');
+const violin = await client.catalog('violin');
 ```
 
-Packages for non-React hosts:
+The SDK needs a mounted HTTP handler. The supplied Node example serves discovery/validation after a build:
 
-- **`packages/renderer`**: `SpecChart` draws a ChartSpec over a DataFrame with the matching component; the bridge for backends and models that answer with data plus a spec.
-- **`packages/embed`**: one script + stylesheet exposing `window.AIBytersCharts.render()` for pages that are not React (Jinja, Frappe, plain HTML).
+```sh
+node packages/agent/examples/server.mjs
+```
 
-## Licensing and optional services
+Open `http://127.0.0.1:8787/visualizations/catalog?compact=true`. Rendering/export needs a host-provided adapter; without it those endpoints return 501. The browser adapter needs a DOM and cannot run directly in Node. Production hosts supply authentication, tenant authorization, persistence and rendering infrastructure. See the [agent guide](packages/agent/README.md).
 
-The entire library is free and open source under the MIT license. Commercial use, modification and redistribution are allowed; preserve the copyright and license notices. See [LICENSE](./LICENSE). Third-party dependencies retain their own licenses.
+## Verify changes
 
-AI Byters offers optional paid technical support, custom dashboard development, data integration and BI platform implementation. Share your use case at contact@aibyters.com. No support contract is required to use the library.
+```sh
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm build:playground
+node scripts/release-check.mjs
+node scripts/coverage-smoke.mjs
+node scripts/story-smoke.mjs
+```
+
+Browser smoke scripts require Chrome and Node 22+. Set `CHROME_PATH` when Chrome is outside the script's default Windows installation path. The [handoff](docs/DEVELOPER_HANDOFF.md) includes Windows/POSIX examples and focused checks. Generated screenshots and downloads go under ignored `visual/` directories.
+
+## Boundaries and installation
+
+Use workspace packages while developing; package tarballs or a host registry can distribute builds. This repository change does **not** publish packages or deploy an integration into PNOS or another product.
+
+Install optional document peers for the formats you use (`docx`, `pdf-lib`, `exceljs`, `pptxgenjs`). Optional engine peers stay outside the default chart bundle. Maps may fetch geometry or tiles and require network permission and attribution; WebGL engines require compatible browser hardware. Inspect exported labels, legends and map readiness at the intended output size.
+
+The PN registry preset is provisional and configurable; supply an approved client/workspace palette. PDF multilingual text requires a supplied font and optional fontkit. Editorial document data appendices are opt-in; Excel retains all supplied rows by default.
+
+Read the [document export guide](packages/documents/README.md), [theme registry](packages/theme/README.md), [engine guide](packages/engines/README.md), [renderer contract](packages/renderer/README.md), and [adoption guide](docs/ADOPTION.md).
+
+MIT licensed; preserve [LICENSE](LICENSE) notices. Dependencies retain their own licenses. Optional commercial support is available at contact@aibyters.com.

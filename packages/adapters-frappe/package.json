@@ -4,7 +4,7 @@
   "description": "Adapters that map Frappe / ERPNext report and query responses to AI Byters chart specs.",
   "license": "MIT",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": true,
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -31,5 +31,15 @@
   "devDependencies": {
     "vite": "^5.4.21",
     "vitest": "^3.2.4"
+  },
+  "dependencies": {
+    "@aibyters/theme": "workspace:*",
+    "@aibyters/charts-kpi": "workspace:*",
+    "@aibyters/charts-bi": "workspace:*",
+    "@aibyters/charts-ds": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
   }
 }

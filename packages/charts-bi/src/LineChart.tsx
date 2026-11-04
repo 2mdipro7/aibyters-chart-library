@@ -1,6 +1,6 @@
 import { LineChart as RechartsLineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LabelList, ReferenceLine } from "recharts";
 import { ChartCard } from "@aibyters/layout";
-import { rechartsTooltip, type BaseChartProps, type ChartContextValue } from "@aibyters/core";
+import { estimateTextWidth, rechartsTooltip, type BaseChartProps, type ChartContextValue } from "@aibyters/core";
 import { DEFAULT_FORMATTER, animationProps, axisTick, buildSeries, gridProps, makeCategoryTick, seriesOpacity, splitCardProps, useCartesianLayout, resolveLabelMode, type CardKey } from "./internal/cartesian";
 
 export interface LineChartProps extends BaseChartProps {
@@ -49,9 +49,19 @@ function LinePlot({
 }: Omit<LineChartProps, CardKey> & { ctx: ChartContextValue; series: ReturnType<typeof buildSeries> }) {
   const categories = series.map((s) => s.key);
   const labelMode = resolveLabelMode(dataLabels, "never");
-  const layout = useCartesianLayout(data, categories, index, valueFormatter, ctx, { labelFormatter, dataLabels: labelMode.mode !== "never" });
-  const dots = showDots === "auto" ? data.length <= 12 : showDots;
   const labelFmt = labelMode.formatter ?? valueFormatter;
+  // Endpoint labels are centred on the final point; reserve their outer half.
+  const last = data[data.length - 1];
+  const endCategory = last ? String(labelFormatter ? labelFormatter(last[index]) : last[index] ?? "") : "";
+  let endpointWidth = Math.min(180, estimateTextWidth(endCategory, ctx.settings.fontSize));
+  if (last && labelMode.mode !== "never") {
+    for (const key of categories) {
+      const value = Number(last[key]);
+      if (Number.isFinite(value)) endpointWidth = Math.max(endpointWidth, estimateTextWidth(labelFmt(value), labelMode.fontSize));
+    }
+  }
+  const layout = useCartesianLayout(data, categories, index, valueFormatter, ctx, { labelFormatter, dataLabels: labelMode.mode !== "never", extraRight: Math.ceil(endpointWidth / 2) });
+  const dots = showDots === "auto" ? data.length <= 12 : showDots;
   return (
     <ResponsiveContainer width="100%" height="100%">
       <RechartsLineChart data={data} margin={layout.margin}>

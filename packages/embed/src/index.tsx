@@ -1,5 +1,5 @@
 import { createRoot, type Root } from "react-dom/client";
-import { ThemeProvider } from "@aibyters/theme";
+import { ThemeProvider, ThemeRegistry, type ThemeScope } from "@aibyters/theme";
 import { SpecChart, components, registerComponent, planChart, formatCell, formatMoney, formatNumber, CATALOG, type RenderPlan } from "@aibyters/renderer";
 import { isValidChartSpec, isValidDataFrame, formatValue, type ChartSpec, type DataFrame } from "@aibyters/spec";
 import { BulletChart, RiskMatrixChart } from "@aibyters/charts-bi";
@@ -12,7 +12,10 @@ registerComponent("RiskMatrixChart", RiskMatrixChart);
 registerComponent("BulletChart", BulletChart);
 
 export interface ThemeOptions {
-  theme?: "dark" | "light";
+  theme?: "dark" | "light" | "pn" | "aibyters" | "system";
+  themeId?: string;
+  registry?: ThemeRegistry;
+  scope?: ThemeScope;
   /** CSS custom properties for the chart root, e.g. { "--vi-color-surface-card": "var(--card-bg)" } to match the host page. */
   overrides?: Record<string, string>;
   className?: string;
@@ -54,6 +57,9 @@ function themed(options: ThemeOptions, children: React.ReactNode) {
   return (
     <ThemeProvider
       theme={options.theme ?? "dark"}
+      themeId={options.themeId}
+      registry={options.registry}
+      scope={options.scope}
       className={["aibyters-embed", options.className].filter(Boolean).join(" ")}
       overrides={{ "--vi-color-surface-background": "transparent", ...options.overrides }}
     >
@@ -119,7 +125,7 @@ export const version = "0.3.0";
 
 // The IIFE build assigns the module's exports to the global, so everything the API
 // offers must be a named export; `api` is the same object for script-tag consumers.
-export { planChart, formatCell, formatMoney, formatNumber, formatValue };
+export { planChart, formatCell, formatMoney, formatNumber, formatValue, ThemeRegistry };
 
 const api = {
   render,

@@ -5,7 +5,7 @@ export const FieldTypeSchema = z.enum(["string", "number", "date", "boolean"]);
 
 export const FieldRoleSchema = z.enum(["dimension", "measure", "time", "id", "category"]);
 
-export const FieldMetaSchema = z.object({
+export const FieldMetaSchema = z.strictObject({
   key: z.string(),
   label: z.string(),
   type: FieldTypeSchema,
@@ -13,7 +13,7 @@ export const FieldMetaSchema = z.object({
   format: z.string().optional(),
 });
 
-export const DataFrameMetaSchema = z.object({
+export const DataFrameMetaSchema = z.strictObject({
   source: z.string().optional(),
   rowCount: z.number().optional(),
   lastUpdated: z.string().optional(),
@@ -23,7 +23,7 @@ export const DataFrameMetaSchema = z.object({
   timezone: z.string().optional(),
 });
 
-export const DataFrameSchema = z.object({
+export const DataFrameSchema = z.strictObject({
   fields: z.array(FieldMetaSchema),
   rows: z.array(z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null(), z.date()]))),
   meta: DataFrameMetaSchema.optional(),

@@ -1,0 +1,55 @@
+import { z } from "zod";
+
+/** Flat, JSON-safe column mappings. All nested options reject unknown keys. */
+const field = z.string().min(1);
+const optionalField = field.optional();
+const fields = z.array(field).min(1);
+const finite = z.number();
+const range = z.tuple([finite, finite]).refine(([a, b]) => a < b, "Domain minimum must be less than maximum");
+const referenceLine = z.strictObject({ x: finite.optional(), y: finite.optional(), label: z.string().optional(), color: z.string().optional() });
+const positioning = z.strictObject({ xLabel: z.string().optional(), yLabel: z.string().optional(), sizeRange: range.optional(), referenceLines: z.array(referenceLine).optional() });
+const base = { title: z.string(), description: z.string().optional() };
+
+export const extendedChartKinds = [
+  "stacked_area", "radar", "scatter", "bubble", "radial_bar", "timeline", "bullet", "polar_area",
+  "composition_band", "paired_bar", "status_strip", "competitive_positioning", "swot", "pestle", "risk_matrix",
+  "histogram", "box_plot", "control", "violin", "candlestick", "volcano",
+  "choropleth", "bubble_map", "connection_map", "tile_map", "network", "dependency_tree", "chord", "metric_strip", "flow",
+] as const;
+export type ExtendedChartKind = typeof extendedChartKinds[number];
+
+export const StackedAreaSpecSchema = z.strictObject({ ...base, kind: z.literal("stacked_area"), encodings: z.strictObject({ x: field, y: fields, color: optionalField }) });
+export const RadarSpecSchema = z.strictObject({ ...base, kind: z.literal("radar"), encodings: z.strictObject({ index: field, values: fields }), presentation: z.strictObject({ max: finite.positive().optional(), fillOpacity: z.number().min(0).max(1).optional() }).optional() });
+export const ScatterSpecSchema = z.strictObject({ ...base, kind: z.literal("scatter"), encodings: z.strictObject({ x: field, y: field, name: optionalField, group: optionalField, size: optionalField }), presentation: positioning.optional() });
+export const BubbleSpecSchema = z.strictObject({ ...base, kind: z.literal("bubble"), encodings: z.strictObject({ x: field, y: field, size: field, name: optionalField, group: optionalField }), presentation: positioning.optional() });
+export const RadialBarSpecSchema = z.strictObject({ ...base, kind: z.literal("radial_bar"), encodings: z.strictObject({ name: field, value: field }), presentation: z.strictObject({ max: finite.positive().optional(), centerLabel: z.string().optional(), centerValue: z.string().optional() }).optional() });
+export const TimelineSpecSchema = z.strictObject({ ...base, kind: z.literal("timeline"), encodings: z.strictObject({ date: field, label: field, category: optionalField, description: optionalField }) });
+export const BulletSpecSchema = z.strictObject({ ...base, kind: z.literal("bullet"), encodings: z.strictObject({ name: field, actual: field, target: field, comparative: optionalField }), presentation: z.strictObject({ ranges: z.array(finite).min(1).optional(), max: finite.positive().optional() }).optional() });
+export const PolarAreaSpecSchema = z.strictObject({ ...base, kind: z.literal("polar_area"), encodings: z.strictObject({ name: field, value: field }) });
+export const CompositionBandSpecSchema = z.strictObject({ ...base, kind: z.literal("composition_band"), encodings: z.strictObject({ name: field, value: field }), presentation: z.strictObject({ bandHeight: finite.positive().optional(), showKey: z.boolean().optional(), percentDecimals: z.number().int().min(0).max(6).optional() }).optional() });
+export const PairedBarSpecSchema = z.strictObject({ ...base, kind: z.literal("paired_bar"), encodings: z.strictObject({ name: field, a: field, b: field }), presentation: z.strictObject({ aLabel: z.string().optional(), bLabel: z.string().optional(), sort: z.enum(["asc", "desc", "none"]).optional() }).optional() });
+export const StatusStripSpecSchema = z.strictObject({ ...base, kind: z.literal("status_strip"), encodings: z.strictObject({ label: field, status: field, count: optionalField }), presentation: z.strictObject({ statusColors: z.record(z.string(), z.string()).optional(), cellHeight: finite.positive().optional() }).optional() });
+export const CompetitivePositioningSpecSchema = z.strictObject({ ...base, kind: z.literal("competitive_positioning"), encodings: z.strictObject({ name: field, x: field, y: field, size: optionalField }), presentation: z.strictObject({ xAxisLabel: z.string().optional(), yAxisLabel: z.string().optional(), quadrantLabels: z.strictObject({ topLeft: z.string().optional(), topRight: z.string().optional(), bottomLeft: z.string().optional(), bottomRight: z.string().optional() }).optional() }).optional() });
+export const SwotSpecSchema = z.strictObject({ ...base, kind: z.literal("swot"), encodings: z.strictObject({ category: field, text: field }) });
+export const PestleSpecSchema = z.strictObject({ ...base, kind: z.literal("pestle"), encodings: z.strictObject({ category: field, text: field }) });
+export const RiskMatrixSpecSchema = z.strictObject({ ...base, kind: z.literal("risk_matrix"), encodings: z.strictObject({ name: field, likelihood: field, impact: field, id: optionalField }) });
+export const HistogramSpecSchema = z.strictObject({ ...base, kind: z.literal("histogram"), encodings: z.strictObject({ value: field }), presentation: z.strictObject({ bins: z.number().int().min(1).max(200).optional(), countLabel: z.string().optional() }).optional() });
+export const BoxPlotSpecSchema = z.strictObject({ ...base, kind: z.literal("box_plot"), encodings: z.strictObject({ group: field, value: field }), presentation: z.strictObject({ colorByGroup: z.boolean().optional(), showOutliers: z.boolean().optional() }).optional() });
+export const ControlSpecSchema = z.strictObject({ ...base, kind: z.literal("control"), encodings: z.strictObject({ time: field, value: field }), presentation: z.strictObject({ mean: finite, lcl: finite, ucl: finite, limitLabels: z.strictObject({ mean: z.string().optional(), lcl: z.string().optional(), ucl: z.string().optional() }).optional() }).refine(p => p.lcl <= p.mean && p.mean <= p.ucl, "Require lcl <= mean <= ucl") });
+export const ViolinSpecSchema = z.strictObject({ ...base, kind: z.literal("violin"), encodings: z.strictObject({ group: field, value: field }), presentation: z.strictObject({ colorByGroup: z.boolean().optional(), bandwidth: z.number().positive().max(1).optional(), showMedian: z.boolean().optional() }).optional() });
+export const CandlestickSpecSchema = z.strictObject({ ...base, kind: z.literal("candlestick"), encodings: z.strictObject({ date: field, open: field, high: field, low: field, close: field }), presentation: z.strictObject({ seriesLabels: z.strictObject({ up: z.string().optional(), down: z.string().optional() }).optional() }).optional() });
+export const VolcanoSpecSchema = z.strictObject({ ...base, kind: z.literal("volcano"), encodings: z.strictObject({ effect: field, significance: field, id: optionalField, name: optionalField }), presentation: z.strictObject({ pThreshold: finite.nonnegative().optional(), fcThreshold: finite.nonnegative().optional(), xAxisLabel: z.string().optional(), yAxisLabel: z.string().optional(), seriesLabels: z.strictObject({ up: z.string().optional(), down: z.string().optional(), ns: z.string().optional() }).optional() }).optional() });
+export const ChoroplethSpecSchema = z.strictObject({ ...base, kind: z.literal("choropleth"), encodings: z.strictObject({ region: field, value: field }), presentation: z.strictObject({ colorScale: z.strictObject({ min: z.string(), max: z.string() }).optional() }).optional() });
+export const BubbleMapSpecSchema = z.strictObject({ ...base, kind: z.literal("bubble_map"), encodings: z.strictObject({ name: field, longitude: field, latitude: field, value: field }) });
+export const ConnectionMapSpecSchema = z.strictObject({ ...base, kind: z.literal("connection_map"), encodings: z.strictObject({ source: field, sourceLongitude: field, sourceLatitude: field, target: field, targetLongitude: field, targetLatitude: field, value: optionalField }) });
+export const TileMapSpecSchema = z.strictObject({ ...base, kind: z.literal("tile_map"), encodings: z.strictObject({ name: field, longitude: field, latitude: field, value: optionalField, details: optionalField }), presentation: z.strictObject({ center: z.tuple([z.number().min(-90).max(90), z.number().min(-180).max(180)]).optional(), zoom: z.number().min(0).max(22).optional(), tileUrl: z.string().url().optional(), attribution: z.string().optional() }).optional() });
+export const NetworkSpecSchema = z.strictObject({ ...base, kind: z.literal("network"), encodings: z.strictObject({ source: field, target: field, value: optionalField, sourceGroup: optionalField, targetGroup: optionalField }) });
+export const DependencyTreeSpecSchema = z.strictObject({ ...base, kind: z.literal("dependency_tree"), encodings: z.strictObject({ id: field, parent: field, name: field }), presentation: z.strictObject({ orientation: z.enum(["vertical", "horizontal"]).optional(), rootLabel: z.string().optional() }).optional() });
+export const ChordSpecSchema = z.strictObject({ ...base, kind: z.literal("chord"), encodings: z.strictObject({ source: field, target: field, value: field }) });
+export const MetricStripSpecSchema = z.strictObject({ ...base, kind: z.literal("metric_strip"), encodings: z.strictObject({ label: field, value: field, sub: optionalField, delta: optionalField }), presentation: z.strictObject({ minTileWidth: finite.positive().optional(), showDelta: z.boolean().optional() }).optional() });
+/** One row per node/outgoing edge. Repeat node fields to express several outgoing edges. */
+export const FlowSpecSchema = z.strictObject({ ...base, kind: z.literal("flow"), encodings: z.strictObject({ id: field, label: field, type: field, x: field, y: field, target: optionalField, edgeLabel: optionalField, parent: optionalField, width: optionalField, height: optionalField, subtitle: optionalField }), presentation: z.strictObject({ interactive: z.boolean().optional(), showMinimap: z.boolean().optional(), showControls: z.boolean().optional(), showBackground: z.boolean().optional(), viewport: z.strictObject({ x: finite, y: finite, zoom: finite.positive() }).optional() }).optional() });
+
+export const ExtendedChartSpecSchemas = [StackedAreaSpecSchema, RadarSpecSchema, ScatterSpecSchema, BubbleSpecSchema, RadialBarSpecSchema, TimelineSpecSchema, BulletSpecSchema, PolarAreaSpecSchema, CompositionBandSpecSchema, PairedBarSpecSchema, StatusStripSpecSchema, CompetitivePositioningSpecSchema, SwotSpecSchema, PestleSpecSchema, RiskMatrixSpecSchema, HistogramSpecSchema, BoxPlotSpecSchema, ControlSpecSchema, ViolinSpecSchema, CandlestickSpecSchema, VolcanoSpecSchema, ChoroplethSpecSchema, BubbleMapSpecSchema, ConnectionMapSpecSchema, TileMapSpecSchema, NetworkSpecSchema, DependencyTreeSpecSchema, ChordSpecSchema, MetricStripSpecSchema, FlowSpecSchema] as const;
+export const ExtendedChartSpecSchema = z.discriminatedUnion("kind", ExtendedChartSpecSchemas);
+export type ExtendedChartSpec = z.infer<typeof ExtendedChartSpecSchema>;

@@ -3,12 +3,17 @@ import { darkThemeVars } from "./themes/dark";
 import { lightThemeVars } from "./themes/light";
 import { aibytersDarkThemeVars } from "./themes/aibyters-dark";
 import "./global.css";
+import { defaultThemeRegistry, type ThemeRegistry, type ThemeScope } from "./registry";
 
-export type Theme = "dark" | "light" | "aibyters" | "system" | "custom";
+export type Theme = "dark" | "light" | "aibyters" | "pn" | "system" | "custom";
 
 export interface ThemeProviderProps {
   /** "system" follows the OS colour scheme and updates live. Default "dark". */
   theme?: Theme;
+  /** Registered theme ID. Takes precedence over theme; resolves workspace, client, then global. */
+  themeId?: string;
+  registry?: ThemeRegistry;
+  scope?: ThemeScope;
   /** CSS variable overrides, e.g. `{ "--vi-color-chart-0": "#c49837" }`. Applied on top of the theme. */
   overrides?: Record<string, string>;
   /**
@@ -28,6 +33,7 @@ const themeVars: Record<Exclude<Theme, "system" | "custom">, Record<string, stri
   dark: darkThemeVars,
   light: lightThemeVars,
   aibyters: aibytersDarkThemeVars,
+  pn: defaultThemeRegistry.resolve("pn").variables,
 };
 
 function useSystemScheme(): "dark" | "light" {
@@ -57,11 +63,12 @@ export function themeToCss(theme: Exclude<Theme, "system" | "custom"> = "dark", 
   return `${selector}{${Object.entries(vars).map(([k, v]) => `${k}:${v}`).join(";")}}`;
 }
 
-export function ThemeProvider({ theme = "dark", overrides, loadFonts = false, unstyled = false, children, className, style }: ThemeProviderProps) {
+export function ThemeProvider({ theme = "dark", themeId, registry = defaultThemeRegistry, scope, overrides, loadFonts = false, unstyled = false, children, className, style }: ThemeProviderProps) {
   const system = useSystemScheme();
   const resolved: Exclude<Theme, "system" | "custom"> = theme === "system" ? system : theme === "custom" ? "dark" : theme;
 
-  const styleVars = useMemo(() => ({ ...themeVars[resolved], ...overrides }) as React.CSSProperties, [resolved, overrides]);
+  const registered = registry.resolve(themeId ?? resolved, scope);
+  const styleVars = useMemo(() => ({ ...registered.variables, ...overrides }) as React.CSSProperties, [registered.variables, overrides]);
 
   useEffect(() => {
     if (!loadFonts || typeof document === "undefined") return;
@@ -78,8 +85,8 @@ export function ThemeProvider({ theme = "dark", overrides, loadFonts = false, un
     <div
       className={`vi-theme-root ${unstyled ? "vi-theme-root--unstyled" : ""} ${className || ""}`.trim()}
       style={{ ...styleVars, ...(unstyled ? { display: "contents" } : {}), ...style }}
-      data-theme={resolved}
-      data-color-scheme={resolved === "light" ? "light" : "dark"}
+      data-theme={registered.id}
+      data-color-scheme={registered.colorScheme}
     >
       {children}
     </div>

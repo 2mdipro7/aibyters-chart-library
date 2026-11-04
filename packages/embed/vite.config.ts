@@ -28,6 +28,7 @@ export default defineConfig({
       "@aibyters/charts-bi": pkg("charts-bi"),
       "@aibyters/charts-ai": pkg("charts-ai"),
       "@aibyters/charts-ds": pkg("charts-ds"),
+      "@aibyters/charts-governance": pkg("charts-governance"),
       "@aibyters/layout": pkg("layout"),
       "@aibyters/core": pkg("core"),
       "@aibyters/tokens": pkg("tokens"),

@@ -1,15 +1,20 @@
 {
   "name": "@aibyters/renderer",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "description": "Draws a ChartSpec + DataFrame with the right AI Byters component",
-  "main": "./dist/index.js",
+  "main": "./dist/index.cjs",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
+      "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
+      "require": "./dist/index.cjs"
+    },
+    "./planner": {
+      "types": "./dist/planner.d.ts",
+      "import": "./dist/planner.js",
+      "require": "./dist/planner.cjs"
     }
   },
   "scripts": {
@@ -27,7 +32,12 @@
     "@aibyters/charts-bi": "workspace:*",
     "@aibyters/charts-kpi": "workspace:*",
     "@aibyters/layout": "workspace:*",
-    "@aibyters/spec": "workspace:*"
+    "@aibyters/spec": "workspace:*",
+    "@aibyters/charts-ds": "workspace:*",
+    "@aibyters/charts-governance": "workspace:*",
+    "@aibyters/charts-geo": "workspace:*",
+    "@aibyters/charts-network": "workspace:*",
+    "@aibyters/charts-flow": "workspace:*"
   },
   "peerDependencies": {
     "react": "^18.2.0",
@@ -41,5 +51,10 @@
     "vite-plugin-dts": "^5.0.3",
     "vitest": "^3.2.4"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "module": "./dist/index.js",
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  }
 }

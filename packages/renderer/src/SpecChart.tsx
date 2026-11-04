@@ -1,64 +1,44 @@
-import React, { useEffect, useMemo } from "react";
+import React, { lazy, Suspense, useEffect, useMemo } from "react";
 import type { ChartSpec, DataFrame } from "@aibyters/spec";
-import { DeltaCard, MetricCard, ProgressCard, SeverityCard, SparklineCard, TargetCard } from "@aibyters/charts-kpi";
-import {
-  AreaChart,
-  BarChart,
-  ColumnChart,
-  ComboChart,
-  DataTable,
-  DonutChart,
-  FunnelChart,
-  LineChart,
-  PieChart,
-  WaterfallChart,
-  StackedAreaChart,
-  RankedBarChart,
-  LollipopChart,
-  ParetoChart,
-  WaffleChart,
-  DivergingBarChart,
-  TreemapChart,
-  DumbbellChart,
-  SlopeChart,
-  ProgressRingGroup,
-  GaugeChart,
-} from "@aibyters/charts-bi";
-import { InsightCard, RecommendationCard } from "@aibyters/charts-ai";
+import * as BusinessCharts from "@aibyters/charts-bi";
+import * as DataScienceCharts from "@aibyters/charts-ds";
+import * as KpiCharts from "@aibyters/charts-kpi";
+import * as AiCharts from "@aibyters/charts-ai";
+import * as GovernanceCharts from "@aibyters/charts-governance";
 import { planChart, type PlanOptions, type RenderPlan } from "./plan";
 
-/** Components a plan may name. Hosts can add their own with registerComponent. */
-export const components: Record<string, React.ComponentType<any>> = {
-  MetricCard,
-  DeltaCard,
-  TargetCard,
-  SparklineCard,
-  ProgressCard,
-  SeverityCard,
-  LineChart,
-  AreaChart,
-  BarChart,
-  ColumnChart,
-  ComboChart,
-  PieChart,
-  DonutChart,
-  DataTable,
-  FunnelChart,
-  WaterfallChart,
-  StackedAreaChart,
-  RankedBarChart,
-  LollipopChart,
-  ParetoChart,
-  WaffleChart,
-  DivergingBarChart,
-  TreemapChart,
-  DumbbellChart,
-  SlopeChart,
-  ProgressRingGroup,
-  GaugeChart,
-  InsightCard,
-  RecommendationCard,
-};
+/** Native components available to the planner; optional browser modules load on demand. */
+export const components: Record<string, React.ComponentType<any>> = Object.fromEntries(
+  Object.entries({ ...BusinessCharts, ...DataScienceCharts, ...KpiCharts, ...AiCharts, ...GovernanceCharts })
+    .filter(([name, value]) => /^[A-Z]/.test(name) && typeof value === "function")
+) as Record<string, React.ComponentType<any>>;
+
+const loaders: Record<string, () => Promise<Record<string, unknown>>> = {};
+for (const name of ["ChoroplethMap", "BubbleMap", "ConnectionMap", "TileMap"]) loaders[name] = () => import("@aibyters/charts-geo");
+for (const name of ["NetworkGraph", "DependencyTree", "ChordDiagram"]) loaders[name] = () => import("@aibyters/charts-network");
+loaders.FlowChart = () => import("@aibyters/charts-flow");
+const pending = new Map<string, Promise<void>>();
+
+/** Await before deterministic export. Prevents optional Leaflet/flow imports during server discovery. */
+export async function ensureChartComponent(name: string): Promise<void> {
+  if (!loaders[name]) {
+    if (!components[name]) throw new Error("Unknown chart component: " + name);
+    return;
+  }
+  let task = pending.get(name);
+  if (!task) {
+    task = loaders[name]().then(module => {
+      if (typeof module[name] !== "function") throw new Error("Optional component is unavailable: " + name);
+      components[name] = module[name] as React.ComponentType<any>;
+    }).catch(error => { pending.delete(name); throw error; });
+    pending.set(name, task);
+  }
+  await task;
+}
+for (const name of Object.keys(loaders)) {
+  const Deferred = lazy(async () => { await ensureChartComponent(name); return { default: components[name] }; });
+  components[name] = props => <Suspense fallback={<div data-chart-pending="true" role="status">Loading chart…</div>}><Deferred {...props} /></Suspense>;
+}
 
 export function registerComponent(name: string, component: React.ComponentType<any>): void {
   components[name] = component;
@@ -86,6 +66,6 @@ export function SpecChart({ spec, frame, className, chartProps, onPlan, currency
   }, [plan, onPlan]);
 
   const Component = components[plan.component];
-  if (!Component) return null;
+  if (!Component) throw new Error("No renderer registered for " + plan.component);
   return <Component {...plan.props} {...chartProps} className={className} />;
 }

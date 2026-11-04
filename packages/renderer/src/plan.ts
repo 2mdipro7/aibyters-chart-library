@@ -1,3 +1,6 @@
+import { planExtendedChart } from "./extended-plan";
+import { mapSeries } from "./series";
+import { rankGraph, isCalendarDate } from "@aibyters/spec";
 import type { ChartSpec, DataFrame, FieldMeta, Primitive } from "@aibyters/spec";
 import { axisFormatter, formatCell, type FormatOptions } from "./format";
 
@@ -34,7 +37,7 @@ const asList = (value: string | string[] | undefined): string[] =>
 
 function num(value: Primitive | undefined): number {
   if (typeof value === "number") return Number.isFinite(value) ? value : 0;
-  if (typeof value === "string" && value.trim() !== "" && !Number.isNaN(Number(value))) return Number(value);
+  if (typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value))) return Number(value);
   return 0;
 }
 
@@ -100,6 +103,9 @@ export function planChart(spec: ChartSpec, frame: DataFrame, options: PlanOption
     return false;
   };
 
+  const extended = planExtendedChart(spec, frame, fmt);
+  if (extended) return extended;
+
   switch (spec.kind) {
     case "metric": {
       const { value } = spec.encodings;
@@ -160,10 +166,10 @@ export function planChart(spec: ChartSpec, frame: DataFrame, options: PlanOption
     case "area": {
       const x = spec.encodings.x;
       const ys = asList(spec.encodings.y);
-      if (ys.length === 0 || !have([x, ...ys])) return table();
+      if (ys.length === 0 || !have([x, ...ys, ...(spec.encodings.color ? [spec.encodings.color] : [])])) return table();
       return {
         component: spec.kind === "line" ? "LineChart" : spec.presentation?.mode === "stacked" ? "StackedAreaChart" : "AreaChart",
-        props: { ...base, data: rows, index: x, categories: ys, valueFormatter: axis(ys) },
+        props: { ...base, ...mapSeries(frame, x, ys, spec.encodings.color), ...(spec.kind === "line" ? { ...spec.presentation, curve: spec.presentation?.curve === "smooth" ? "monotone" : spec.presentation?.curve ?? "monotone" } : {}), valueFormatter: axis(ys) },
         warnings,
       };
     }
@@ -172,11 +178,11 @@ export function planChart(spec: ChartSpec, frame: DataFrame, options: PlanOption
       // In a bar spec x holds the measure(s) and y the dimension: bars run sideways
       const xs = asList(spec.encodings.x);
       const y = spec.encodings.y;
-      if (xs.length === 0 || !have([y, ...xs])) return table();
+      if (xs.length === 0 || !have([y, ...xs, ...(spec.encodings.color ? [spec.encodings.color] : [])])) return table();
       const component = spec.presentation?.orientation === "vertical" ? "ColumnChart" : "BarChart";
       return {
         component,
-        props: { ...base, data: rows, index: y, categories: xs, stacked: spec.presentation?.mode === "stacked", valueFormatter: axis(xs) },
+        props: { ...base, ...mapSeries(frame, y, xs, spec.encodings.color), stacked: spec.presentation?.mode === "stacked", valueFormatter: axis(xs) },
         warnings,
       };
     }
@@ -187,7 +193,7 @@ export function planChart(spec: ChartSpec, frame: DataFrame, options: PlanOption
       if (ys.length === 0 || !have([x, ...ys])) return table();
       return {
         component: "ColumnChart",
-        props: { ...base, data: rows, index: x, categories: ys, stacked: spec.presentation?.mode === "stacked", valueFormatter: axis(ys) },
+        props: { ...base, ...mapSeries(frame, x, ys, spec.encodings.color), stacked: spec.presentation?.mode === "stacked", valueFormatter: axis(ys) },
         warnings,
       };
     }
@@ -221,11 +227,12 @@ export function planChart(spec: ChartSpec, frame: DataFrame, options: PlanOption
       return { component: "FunnelChart", props: { ...base, data: rows, dataKey: value, nameKey: stage, valueFormatter: axis([value]) }, warnings };
     }
 
-    case "waterfall": {
+    case "waterfall":
+    case "roi_waterfall": {
       const { x, y } = spec.encodings;
       if (!have([x, y])) return table();
       const data = rows.map((r) => ({ name: String(r[x] ?? ""), value: num(r[y]) }));
-      return { component: "WaterfallChart", props: { ...base, data, valueFormatter: axis([y]) }, warnings };
+      return { component: spec.kind === "roi_waterfall" ? "RoiWaterfall" : "WaterfallChart", props: { ...base, data, valueFormatter: axis([y]) }, warnings };
     }
 
     case "ranked_bar":
@@ -288,14 +295,60 @@ export function planChart(spec: ChartSpec, frame: DataFrame, options: PlanOption
     case "gauge": {
       const { value, max, target } = spec.encodings;
       if (!have([value, ...(max ? [max] : []), ...(target ? [target] : [])])) return table();
-      const props: Record<string, any> = { ...base, value: num(first[value]), valueFormatter: cell(value) };
+      const props: Record<string, any> = { ...base, ...spec.presentation, value: num(first[value]), valueFormatter: cell(value) };
       if (max) props.max = num(first[max]) || 100;
-      else if (fields.get(value)?.format !== "percent" && num(first[value]) > 100) {
+      else if (props.max === undefined && fields.get(value)?.format !== "percent" && num(first[value]) > 100) {
         warnings.push("No maximum was given for the dial; showing the figure instead.");
         return { component: "MetricCard", props: { ...base, value: num(first[value]), valueFormatter: cell(value) }, warnings };
       }
       if (target) props.target = num(first[target]);
       return { component: "GaugeChart", props, warnings };
+    }
+
+    case "heatmap": {
+      const { x, y, value } = spec.encodings;
+      if (!have([x, y, value])) return table();
+      const data = rows.map((r) => ({ x: String(r[x] ?? ""), y: String(r[y] ?? ""), value: num(r[value]) }));
+      return { component: "HeatmapChart", props: { ...base, data, valueLabel: label(value), ...spec.presentation, valueFormatter: cell(value) }, warnings };
+    }
+
+    case "sankey":
+    case "policy_gate_sankey": {
+      const { source, target, value } = spec.encodings;
+      if (!have([source, target, value])) return table();
+      const edges = rows.map((r) => ({ source: String(r[source] ?? ""), target: String(r[target] ?? ""), value: num(r[value]) }));
+      if (edges.some((e) => !e.source || !e.target || e.value <= 0)) return table("Sankey edges require nonempty source/target labels and positive values; showing a table.");
+      if (!rankGraph(edges)) return table("Sankey edges contain a cycle; supply an acyclic flow or use a network visualization.");
+      const names = [...new Set(edges.flatMap((e) => [e.source, e.target]))];
+      const index = new Map(names.map((n, i) => [n, i]));
+      return { component: spec.kind === "sankey" ? "SankeyChart" : "PolicyGateSankey", props: { ...base, nodes: names.map((name) => ({ name })), links: edges.map((e) => ({ source: index.get(e.source)!, target: index.get(e.target)!, value: e.value })), valueFormatter: cell(value) }, warnings };
+    }
+
+    case "policy_diagram":
+    case "enforcement_flow": {
+      const { source, target, label: edgeLabel } = spec.encodings;
+      if (!have([source, target, ...(edgeLabel ? [edgeLabel] : [])])) return table();
+      const edges = rows.map((r) => ({ source: String(r[source] ?? ""), target: String(r[target] ?? ""), ...(edgeLabel ? { label: String(r[edgeLabel] ?? "") } : {}) }));
+      if (edges.some((e) => !e.source || !e.target)) return table("Workflow edges require nonempty source and target labels.");
+      if (!rankGraph(edges)) return table("Workflow contains a cycle; use an ELK layout adapter for cyclic graphs or supply acyclic edges.");
+      return { component: spec.kind === "policy_diagram" ? "PolicyDiagram" : "EnforcementFlow", props: { ...base, edges }, warnings };
+    }
+
+    case "renewals_calendar": {
+      const { date, name, status } = spec.encodings;
+      if (!have([date, name, ...(status ? [status] : [])])) return table();
+      const events = rows.map((r) => ({ date: r[date] instanceof Date ? (Number.isFinite((r[date] as Date).getTime()) ? (r[date] as Date).toISOString().slice(0, 10) : "") : String(r[date] ?? ""), name: String(r[name] ?? ""), ...(status ? { status: String(r[status] ?? "") } : {}) }));
+      const valid = events.filter((e) => isCalendarDate(e.date));
+      if (valid.length !== events.length) warnings.push("Invalid renewal dates were omitted; use YYYY-MM-DD calendar dates.");
+      return { component: "RenewalsCalendar", props: { ...base, events: valid, month: spec.presentation?.month }, warnings };
+    }
+
+    case "governance_scorecard": {
+      const { name, value, target, status } = spec.encodings;
+      if (!have([name, value, target, ...(status ? [status] : [])])) return table();
+      const metrics = rows.map((r) => ({ name: String(r[name] ?? ""), value: num(r[value]), target: num(r[target]), ...(status ? { status: String(r[status] ?? "") } : {}) }));
+      if (metrics.some((m) => m.target <= 0)) return table("Governance scorecard targets must be greater than zero.");
+      return { component: "GovernanceScorecard", props: { ...base, metrics, valueFormatter: cell(value) }, warnings };
     }
 
     case "table": {

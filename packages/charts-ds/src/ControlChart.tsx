@@ -64,9 +64,9 @@ function ControlPlot({ ctx, data, index, valueKey, ucl, lcl, mean, series, value
         <XAxis dataKey={index} axisLine={false} tickLine={false} interval={layout.xAxis.interval} height={layout.xAxis.height} tick={makeCategoryTick(fs, layout.xAxis.angle, slot)} tickFormatter={labelFormatter as any} minTickGap={4} />
         <YAxis axisLine={false} tickLine={false} width={layout.yAxisWidth} tick={axisTick(fs)} tickFormatter={valueFormatter} tickCount={layout.tickCount} domain={["auto", "auto"]} />
         <Tooltip content={rechartsTooltip({ valueFormatter, hidden: ctx.hiddenSeries, nameMap: { [valueKey]: line.label, [OUTLIER_KEY]: outlier.label }, labelFormatter })} cursor={{ stroke: chartVars.axisLine }} />
-        <ReferenceLine y={ucl} stroke={chartVars.negative} strokeDasharray="4 4" label={{ position: "insideTopLeft", value: `${labels.ucl} ${valueFormatter(ucl)}`, fill: chartVars.negative, fontSize: fs }} />
-        <ReferenceLine y={mean} stroke={chartVars.info} strokeDasharray="4 4" label={{ position: "insideTopLeft", value: `${labels.mean} ${valueFormatter(mean)}`, fill: chartVars.info, fontSize: fs }} />
-        <ReferenceLine y={lcl} stroke={chartVars.negative} strokeDasharray="4 4" label={{ position: "insideBottomLeft", value: `${labels.lcl} ${valueFormatter(lcl)}`, fill: chartVars.negative, fontSize: fs }} />
+        <ReferenceLine y={ucl} ifOverflow="extendDomain" stroke={chartVars.negative} strokeDasharray="4 4" label={{ position: "insideTopLeft", value: `${labels.ucl} ${valueFormatter(ucl)}`, fill: chartVars.negative, fontSize: fs }} />
+        <ReferenceLine y={mean} ifOverflow="extendDomain" stroke={chartVars.info} strokeDasharray="4 4" label={{ position: "insideTopLeft", value: `${labels.mean} ${valueFormatter(mean)}`, fill: chartVars.info, fontSize: fs }} />
+        <ReferenceLine y={lcl} ifOverflow="extendDomain" stroke={chartVars.negative} strokeDasharray="4 4" label={{ position: "insideBottomLeft", value: `${labels.lcl} ${valueFormatter(lcl)}`, fill: chartVars.negative, fontSize: fs }} />
         <Line
           type="monotone"
           dataKey={valueKey}

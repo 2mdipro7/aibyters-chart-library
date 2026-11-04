@@ -2,6 +2,8 @@
 
 This guide explains how to install and integrate the **AI Byters Visual Intelligence Library** into your own React project.
 
+For the current repository setup, agent endpoints, document exports and PNOS integration checklist, start with the [developer handoff](docs/DEVELOPER_HANDOFF.md). Package names in this guide do not imply they have been published to npm; use workspace links, packed tarballs or your configured registry.
+
 ---
 
 ## Prerequisites
@@ -10,13 +12,13 @@ Before you begin, make sure you have the following installed:
 
 | Tool | Version | Notes |
 |------|---------|-------|
-| [Node.js](https://nodejs.org/) | `>= 18.x` | Required runtime |
-| [pnpm](https://pnpm.io/) | `>= 8.x` | Recommended package manager |
+| [Node.js](https://nodejs.org/) | `24.x` recommended | Verified runtime; browser smoke scripts require Node 22+ |
+| [pnpm](https://pnpm.io/) | `10.33.0` | Repository package-manager version |
 | React | `^18.2.0` | Peer dependency |
 
 Install pnpm if you don't have it:
 ```bash
-npm install -g pnpm
+npm install -g pnpm@10.33.0
 ```
 
 ---

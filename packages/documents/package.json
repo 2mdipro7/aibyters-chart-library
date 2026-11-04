@@ -1,0 +1,73 @@
+{
+  "name": "@aibyters/documents",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Optional DOCX, PDF, XLSX and PPTX chart documents for browser and server agents",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "clean": "rimraf dist"
+  },
+  "dependencies": {
+    "@aibyters/spec": "workspace:*"
+  },
+  "peerDependencies": {
+    "docx": "^9.5.1",
+    "pdf-lib": "^1.17.1",
+    "exceljs": "^4.4.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "@pdf-lib/fontkit": "^1.1.1",
+    "pptxgenjs": "^4.0.1"
+  },
+  "peerDependenciesMeta": {
+    "docx": {
+      "optional": true
+    },
+    "pdf-lib": {
+      "optional": true
+    },
+    "exceljs": {
+      "optional": true
+    },
+    "@resvg/resvg-js": {
+      "optional": true
+    },
+    "@pdf-lib/fontkit": {
+      "optional": true
+    },
+    "pptxgenjs": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "docx": "^9.5.1",
+    "pdf-lib": "^1.17.1",
+    "exceljs": "^4.4.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "@pdf-lib/fontkit": "^1.1.1",
+    "jszip": "^3.10.1",
+    "vite": "^5.4.21",
+    "vitest": "^3.2.4",
+    "pptxgenjs": "^4.0.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

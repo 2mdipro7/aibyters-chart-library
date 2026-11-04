@@ -1,7 +1,7 @@
 export interface ChartEntry {
   id: string;
   name: string;
-  category: 'kpi' | 'bi' | 'ds' | 'geo' | 'network' | 'ai' | 'flow' | 'infographics';
+  category: 'kpi' | 'bi' | 'ds' | 'geo' | 'network' | 'ai' | 'flow';
   path: string;
   description: string;
   status: 'implemented' | 'planned';
@@ -22,10 +22,10 @@ export const categories: CategoryInfo[] = [
   { id: 'network', label: 'Network', icon: '🕸️', description: 'Network graphs and relationship diagrams' },
   { id: 'ai', label: 'AI Cards', icon: '🤖', description: 'AI-generated insights and recommendations' },
   { id: 'flow', label: 'Flow Diagrams', icon: '🔄', description: 'Interactive flowcharts and process diagrams' },
-  { id: 'infographics', label: 'Infographics', icon: '🎨', description: 'Premium AI/Data story infographics' },
 ];
 
 export const chartRegistry: ChartEntry[] = [
+  { id: 'agent-studio', name: 'Agent Visual Studio', category: 'ai', path: '/ai/studio', description: 'PN signature visuals, JSON requests and Word, PDF, Excel exports', status: 'implemented' },
   // KPI Cards
   { id: 'metric', name: 'Metric Card', category: 'kpi', path: '/kpi/metric', description: 'Single KPI value with formatting', status: 'implemented' },
   { id: 'delta', name: 'Delta Card', category: 'kpi', path: '/kpi/delta', description: 'Value with change indicator (↑↓)', status: 'implemented' },
@@ -92,8 +92,6 @@ export const chartRegistry: ChartEntry[] = [
   // Flow Diagrams
   { id: 'flow-diagram', name: 'Flow Diagram', category: 'flow', path: '/flow/diagram', description: 'Interactive flowchart template', status: 'implemented' },
 
-  // Infographics
-  { id: 'infographics-showcase', name: 'Infographics Showcase', category: 'infographics', path: '/infographics/showcase', description: 'Collection of premium infographics', status: 'implemented' },
   // BI Charts (reconciliation dashboard additions)
   { id: 'rankedbar', name: 'Ranked Bar Chart', category: 'bi', path: '/bi/rankedbar', description: 'Ranked track + fill list with values', status: 'implemented' },
   { id: 'waffle', name: 'Waffle Chart', category: 'bi', path: '/bi/waffle', description: '10x10 unit grid of shares', status: 'implemented' },
@@ -107,6 +105,7 @@ export const chartRegistry: ChartEntry[] = [
   { id: 'pairedbar', name: 'Paired Bar Chart', category: 'bi', path: '/bi/pairedbar', description: 'Two bars per row with delta', status: 'implemented' },
   { id: 'statusstrip', name: 'Status Strip Chart', category: 'bi', path: '/bi/statusstrip', description: 'Timeline of status cells', status: 'implemented' },
   { id: 'responsive-lab', name: 'Responsive Lab', category: 'bi', path: '/lab/responsive', description: 'Charts at 320 / 480 / 720 / fluid widths', status: 'implemented' },
+  { id: 'visual-story', name: 'Visual Story', category: 'ai', path: '/ai/story', description: 'Interactive margin recovery briefing and report export', status: 'implemented' },
   { id: 'metricstrip', name: 'Metric Strip', category: 'kpi', path: '/kpi/metricstrip', description: 'Responsive row of KPI tiles', status: 'implemented' },
 ];
 

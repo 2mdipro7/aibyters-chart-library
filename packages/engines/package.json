@@ -1,0 +1,98 @@
+{
+  "name": "@aibyters/engines",
+  "version": "0.1.0",
+  "description": "Opt-in lazy ECharts GL, deck.gl, D3 and ELK adapters",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./echarts": {
+      "types": "./dist/echarts.d.ts",
+      "import": "./dist/echarts.js",
+      "require": "./dist/echarts.cjs"
+    },
+    "./deck": {
+      "types": "./dist/deck.d.ts",
+      "import": "./dist/deck.js",
+      "require": "./dist/deck.cjs"
+    },
+    "./d3": {
+      "types": "./dist/d3.d.ts",
+      "import": "./dist/d3.js",
+      "require": "./dist/d3.cjs"
+    },
+    "./elk": {
+      "types": "./dist/elk.d.ts",
+      "import": "./dist/elk.js",
+      "require": "./dist/elk.cjs"
+    },
+    "./capabilities": {
+      "types": "./dist/capabilities.d.ts",
+      "import": "./dist/capabilities.js",
+      "require": "./dist/capabilities.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:browser": "node scripts/browser-smoke.mjs",
+    "clean": "rimraf dist"
+  },
+  "peerDependencies": {
+    "echarts": "^5.6.0",
+    "echarts-gl": "^2.0.9",
+    "@deck.gl/core": "^9.1.0",
+    "@deck.gl/layers": "^9.1.0",
+    "d3": "^7.9.0",
+    "elkjs": "^0.11.0"
+  },
+  "peerDependenciesMeta": {
+    "echarts": {
+      "optional": true
+    },
+    "echarts-gl": {
+      "optional": true
+    },
+    "@deck.gl/core": {
+      "optional": true
+    },
+    "@deck.gl/layers": {
+      "optional": true
+    },
+    "d3": {
+      "optional": true
+    },
+    "elkjs": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "echarts": "^5.6.0",
+    "echarts-gl": "^2.0.9",
+    "@deck.gl/core": "^9.1.0",
+    "@deck.gl/layers": "^9.1.0",
+    "d3": "^7.9.0",
+    "elkjs": "^0.11.0",
+    "@types/d3": "^7.4.3",
+    "vite": "^5.4.21",
+    "vite-plugin-dts": "^5.0.3",
+    "vitest": "^3.2.4"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "module": "./dist/index.js"
+}

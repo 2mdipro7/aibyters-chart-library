@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { isValidChartSpec, type DataFrame } from "@aibyters/spec";
 import { CATALOG } from "../catalog";
+import { CHART_EXAMPLES } from "../examples";
 import { planChart } from "../plan";
 import { components } from "../SpecChart";
 
@@ -21,20 +22,6 @@ const frame: DataFrame = {
   meta: { currencySymbol: "৳" },
 };
 
-function specFor(entry: (typeof CATALOG)[number]) {
-  const encodings: Record<string, string | string[]> = {};
-  let measures = ["m1", "m2", "pct"];
-  for (const [role, def] of Object.entries(entry.encodings)) {
-    if (def.optional) continue;
-    if (def.type === "any") encodings[role] = ["cat", "m1"];
-    else if (def.type === "dimension") encodings[role] = role === "x" || role === "time" ? "day" : "cat";
-    else {
-      const col = entry.kind === "gauge" ? "pct" : measures.shift()!;
-      encodings[role] = def.many ? [col] : col;
-    }
-  }
-  return { kind: entry.kind, title: entry.kind, encodings };
-}
 
 describe("catalog", () => {
   it("lists each kind once", () => {
@@ -43,9 +30,9 @@ describe("catalog", () => {
   });
 
   it.each(CATALOG.map((e) => [e.kind, e] as const))("%s is a valid spec that draws its own component", (_kind, entry) => {
-    const spec = specFor(entry);
+    const { spec, frame: exampleFrame } = CHART_EXAMPLES[entry.kind];
     expect(isValidChartSpec(spec)).toBe(true);
-    const plan = planChart(spec as any, frame);
+    const plan = planChart(spec, exampleFrame);
     if (entry.kind !== "table") expect(plan.component).not.toBe("DataTable");
     expect(plan.warnings).toEqual([]);
     expect(components[plan.component]).toBeDefined();

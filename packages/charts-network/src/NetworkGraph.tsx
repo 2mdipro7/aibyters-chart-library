@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { MAX_NETWORK_NODES, MAX_NETWORK_LINKS, seededRandom } from "./layout-model";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { WidgetCard } from "@aibyters/layout";
 
 export interface NetworkGraphProps {
@@ -8,6 +9,11 @@ export interface NetworkGraphProps {
   links: Array<{ source: string; target: string; value?: number }>;
   colors?: string[];
   className?: string;
+  /** Disable animation for deterministic static exports. Also respects reduced motion. */
+  animate?: boolean;
+  seed?: number;
+  /** Called after the final layout has committed to the DOM. */
+  onSettled?: () => void;
 }
 
 const defaultColors = [
@@ -31,6 +37,9 @@ export function NetworkGraph({
   nodes,
   links,
   colors = defaultColors,
+  animate = true,
+  seed = 1,
+  onSettled,
   ...props
 }: NetworkGraphProps) {
   
@@ -39,28 +48,39 @@ export function NetworkGraph({
   
   const [simNodes, setSimNodes] = useState<NodeSim[]>([]);
   const reqRef = useRef<number>();
+  const settledCallback = useRef(onSettled);
+  settledCallback.current = onSettled;
+  const [settled, setSettled] = useState(false);
+  const overBudget = nodes.length > MAX_NETWORK_NODES || links.length > MAX_NETWORK_LINKS;
+  const nodeById = useMemo(() => new Map(simNodes.map(node => [node.id, node])), [simNodes]);
+  useEffect(() => { if (settled) settledCallback.current?.(); }, [settled, simNodes]);
 
   useEffect(() => {
-    // Initialize nodes with random positions
+    setSettled(false);
+    if (overBudget) { setSimNodes([]); return; }
+    const random = seededRandom(seed);
+    // Seeded initial positions are stable for repeat exports.
     const initialNodes = nodes.map(n => ({
       ...n,
       group: n.group ?? 0,
-      x: width / 2 + (Math.random() - 0.5) * 100,
-      y: height / 2 + (Math.random() - 0.5) * 100,
+      x: width / 2 + (random() - 0.5) * 100,
+      y: height / 2 + (random() - 0.5) * 100,
       vx: 0,
       vy: 0
     }));
 
+    const indexById = new Map(initialNodes.map((node, index) => [node.id, index]));
     const simLinks = links.map(l => ({
       ...l,
-      sourceIndex: initialNodes.findIndex(n => n.id === l.source),
-      targetIndex: initialNodes.findIndex(n => n.id === l.target)
+      sourceIndex: indexById.get(l.source) ?? -1,
+      targetIndex: indexById.get(l.target) ?? -1
     })).filter(l => l.sourceIndex !== -1 && l.targetIndex !== -1);
 
-    let currentNodes = [...initialNodes];
+    const currentNodes = initialNodes;
     let alpha = 1;
 
-    const tick = () => {
+    const staticLayout = !animate || (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const step = () => {
       alpha *= 0.95; // cooling factor
 
       // Repulsion (n^2)
@@ -87,7 +107,7 @@ export function NetworkGraph({
         const target = currentNodes[link.targetIndex];
         const dx = target.x - source.x;
         const dy = target.y - source.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
+        const dist = Math.max(0.0001, Math.sqrt(dx * dx + dy * dy));
         const force = (dist - 50) * 0.05 * alpha; // target distance 50, strength 0.05
         
         const fx = (dx / dist) * force;
@@ -115,28 +135,33 @@ export function NetworkGraph({
         currentNodes[i].y += currentNodes[i].vy;
       }
 
-      setSimNodes([...currentNodes]);
-
-      if (alpha > 0.01) {
-        reqRef.current = requestAnimationFrame(tick);
-      }
     };
-
-    reqRef.current = requestAnimationFrame(tick);
+    const tick = () => {
+      step();
+      setSimNodes([...currentNodes]);
+      if (alpha > 0.01) reqRef.current = requestAnimationFrame(tick);
+      else setSettled(true);
+    };
+    if (staticLayout) {
+      while (alpha > 0.01) step();
+      setSimNodes([...currentNodes]);
+      setSettled(true);
+    } else reqRef.current = requestAnimationFrame(tick);
 
     return () => {
       if (reqRef.current) cancelAnimationFrame(reqRef.current);
     };
-  }, [nodes, links]);
+  }, [nodes, links, seed, animate, overBudget]);
 
+  if (overBudget) return <WidgetCard title={title} description={description} className={props.className}><p role="alert">Network graph exceeds the {MAX_NETWORK_NODES} node or {MAX_NETWORK_LINKS.toLocaleString()} link SVG limit. Aggregate the graph before rendering.</p></WidgetCard>;
   return (
     <WidgetCard title={title} description={description} className={props.className}>
       <div style={{ width: '100%', height: 300, overflow: 'hidden' }}>
-        <svg viewBox={`0 0 ${width} ${height}`} style={{ width: '100%', height: '100%' }}>
+        <svg data-render-state={settled ? "settled" : "rendering"} viewBox={`0 0 ${width} ${height}`} style={{ width: '100%', height: '100%' }}>
           {/* Links */}
           {links.map((link, i) => {
-            const source = simNodes.find(n => n.id === link.source);
-            const target = simNodes.find(n => n.id === link.target);
+            const source = nodeById.get(link.source);
+            const target = nodeById.get(link.target);
             if (!source || !target) return null;
             return (
               <line
