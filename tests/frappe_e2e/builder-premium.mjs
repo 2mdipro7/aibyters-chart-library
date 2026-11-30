@@ -37,7 +37,8 @@ try {
   await add('violin','Strength by formulation');await b.set('Group','experiment');await b.set('Value','strength');await b.set('Bandwidth','0.3');await preview('Strength by formulation');
   await add('control','Process stability');await b.set('Time','sample_index');await b.set('Value','strength');await b.set('Mean','53');await b.set('Lower control limit','49');await b.set('Upper control limit','57');await preview('Process stability');
   await add('box_plot','Formulation spread');await b.set('Group','experiment');await b.set('Value','strength');await preview('Formulation spread');
-  await b.click('Save dashboard');await b.wait(`document.querySelector('.db-status')?.textContent.includes('Saved')`);
+  await b.click('Save dashboard');
+  await b.wait(`frappe.get_route()[0]==='aibyters-dashboard-builder' && !!frappe.get_route()[1] && frappe.get_route()[1]!=='new' && document.querySelector('.db-status')?.textContent.includes('Saved') && document.querySelector('.db-notice')?.textContent==='Dashboard saved.'`);
   const name=await b.evaluate('frappe.get_route()[1]');report.savedName=name;
   const run=await b.evaluate(`frappe.call({method:'aibyters_charts.dashboard_api.run_dashboard',args:{name:${JSON.stringify(name)}}}).then(r=>r.message)`);
   if(run.results.some(r=>r.error||r.result.frame.rows.length!==48))throw Error('Advanced panel persisted execution differs');
