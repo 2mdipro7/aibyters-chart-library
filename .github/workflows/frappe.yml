@@ -75,11 +75,12 @@ jobs:
           done
           export CHROME_PATH="$(command -v google-chrome)"
           cd "$GITHUB_WORKSPACE"
-          node tests/frappe_e2e/browser.mjs
-          node tests/frappe_e2e/dashboards.mjs
-          node tests/frappe_e2e/builder.mjs
-          node tests/frappe_e2e/builder-lifecycle.mjs
-          node tests/frappe_e2e/enterprise.mjs
+          for suite in browser dashboards builder builder-lifecycle enterprise; do
+            if ! node "tests/frappe_e2e/$suite.mjs"; then
+              echo "::error title=Frappe browser suite::$suite failed; inspect the uploaded validation evidence."
+              exit 1
+            fi
+          done
           /tmp/chart-bench/env/bin/python tests/frappe_e2e/test-entitlement.py enable
           trap '/tmp/chart-bench/env/bin/python "$GITHUB_WORKSPACE/tests/frappe_e2e/test-entitlement.py" restore; kill "$SERVER_PID" || true' EXIT
           node tests/frappe_e2e/builder-premium.mjs

@@ -60,10 +60,14 @@ try {
   await check('Saved route survives refresh and automatically reloads live data',`document.querySelectorAll('.db-panel').length===7 && ${panelText('Total revenue')}?.replaceAll(',', '').includes('900000')`);
   await b.click('View dashboard');
   await api('frappe.client.set_value',{doctype:'AI Byters Dashboard Record',name:'Account 1',fieldname:'amount',value:126000});
-  await b.click('Refresh data');await b.wait(`${panelText('Total revenue')}?.replaceAll(',', '').includes('901000')`);
+  await b.click('Refresh data');
+  // A first-panel value is visible before the remaining progressive requests finish.
+  await b.wait(`document.querySelector('.db-notice')?.textContent==='Dashboard refreshed.'`);
+  await check('Completed refresh includes the changed revenue value',`${panelText('Total revenue')}?.replaceAll(',', '').includes('901000')`);
   report.checks.push('Refresh reflects an actual changed DocType record');
   await api('frappe.client.set_value',{doctype:'AI Byters Dashboard Record',name:'Account 1',fieldname:'amount',value:125000});
-  await b.click('Refresh data');await b.wait(`${panelText('Total revenue')}?.replaceAll(',', '').includes('900000')`);
+  await b.click('Refresh data');await b.wait(`document.querySelector('.db-notice')?.textContent==='Dashboard refreshed.'`);
+  await check('Completed refresh restores the original source total',`${panelText('Total revenue')}?.replaceAll(',', '').includes('900000')`);
   await b.click('Edit dashboard');await b.set('Theme','light');
   await check('Changing the theme keeps live panel results',`document.querySelector('.db--light') && ${panelText('Total revenue')}?.replaceAll(',', '').includes('900000')`);
   await b.set('Theme','dark');
