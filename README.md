@@ -1,113 +1,178 @@
-# AI Byters Visual Intelligence Library
+# AI Byters Charts
 
-**Frappe marketplace branch:** install and use the Desk app with the [Frappe setup guide](FRAPPE_README.md). It offers seven Free chart types and a Premium advanced catalog. See the [release checklist](docs/FRAPPE_MARKETPLACE.md) for billing and submission steps still required. The original library documentation follows.
+Charts, maps and diagrams for your product and its AI agents. Build interactive views in a web app, use them inside a desktop WebView, or export them into a report.
 
-React charts, maps, diagrams and document exports for products and their AI agents. The validated agent catalog covers **69 native analytical kinds**, including violin and volcano plots, gauges, treemaps, heatmaps, maps, workflows, renewals calendars and governance visuals.
+**69 chart kinds · React components · JSON agent API · Word, PDF, PowerPoint and Excel exports**
 
-Use native React components directly, send declarative JSON through the agent SDK, or compose a multi-scene visual story. Word, PDF, PowerPoint and Excel exports contain chart images with editable surrounding text or source cells. They are genuine files, not native editable Office chart objects.
+[Examples](#dashboard-examples) · [Quick start](#quick-start) · [AI agents](#connect-an-ai-agent) · [Frappe app](#install-in-frappe) · [Developer guide](docs/DEVELOPER_HANDOFF.md)
+
+## Choose your integration
+
+| Where you want charts | Start here |
+| --- | --- |
+| React web app | Import the components you need. [Integration guide](INSTALL.md) |
+| Other web frameworks | Mount a chart with the script-based [embed package](packages/embed/README.md). |
+| Desktop application | Render in an Electron, Tauri or WebView2 web surface. Packaging, the native bridge and desktop testing belong to the host app; this repository does not ship an `.exe` or a native Windows chart SDK. |
+| AI agent | Discover chart schemas, submit JSON, validate and render through the [agent API](packages/agent/README.md). |
+| Frappe Desk | Install [Chart Studio](FRAPPE_README.md) to create and save charts from permitted DocType records. |
+| Reports and presentations | Compose files with the [document package](packages/documents/README.md). |
+
+This branch, `codex/frappe-marketplace`, includes both the library and the Frappe app. Chart Studio currently saves individual charts; the full dashboards below are React examples.
 
 ## Dashboard examples
 
-**These two dashboards run in the standalone React playground.** They demonstrate layouts a host product can build with the library, using illustrative company data. The current Frappe app provides Chart Studio for individual charts; these multi-chart dashboard layouts have not been integrated into Frappe.
+These screenshots come from running examples built with the library. The company data is illustrative. Each caption identifies the environment used.
 
-### React example: executive overview · Asterion Energy
+### Asterion Energy · Executive overview
 
-Revenue and gross-margin trends, regional contribution, portfolio mix and an opportunity cohort funnel, with consistent currency units and a coordinated dark theme.
+**React playground.** Revenue and gross margin, regional performance, portfolio mix and an opportunity funnel in one view.
 
-![Asterion Energy executive dashboard with revenue, margin, regional bars, revenue mix and opportunity funnel](docs/images/dashboard-executive.png)
+![Asterion Energy React dashboard showing revenue and margin trends, regional performance, portfolio mix and an opportunity funnel](docs/images/dashboard-executive.png)
 
-### React example: operations overview · Helix Logistics
+### Helix Logistics · Operations overview
 
-Global route connections, a regional fulfillment heatmap, delivery performance against target and hub utilization in one operating view.
+**React playground.** Global routes, regional fulfillment, delivery performance and hub capacity.
 
-![Helix Logistics dashboard with world routes, fulfillment heatmap, service trends and hub capacity](docs/images/dashboard-operations.png)
+![Helix Logistics React dashboard showing global routes, a fulfillment heatmap, delivery performance and hub capacity](docs/images/dashboard-operations.png)
 
-Run `pnpm dev` after the setup below, then open `http://localhost:5173/#/showcase?view=executive` or `http://localhost:5173/#/showcase?view=operations`. Use the Executive / Operations switch to change views. The layouts also adapt to mobile screens.
+Both layouts adapt to smaller screens. After starting the playground, open `/#/showcase?view=executive` or `/#/showcase?view=operations`. Use the [dashboard source](apps/playground/src/pages/DashboardShowcase.tsx) and [styles](apps/playground/src/pages/DashboardShowcase.css) as a starting point for your own layout.
 
-Start with [the dashboard source](apps/playground/src/pages/DashboardShowcase.tsx) and [scoped styles](apps/playground/src/pages/DashboardShowcase.css) to adapt the composition to your product. These examples demonstrate React dashboard composition; the [Frappe Desk app](FRAPPE_README.md) currently creates and saves individual charts. The connection map loads its world geography from unpkg.
+### Chart Studio · Frappe Desk
 
-To regenerate the screenshots from a running playground, use `node scripts/dashboard-screenshots.mjs` with Node 24 and Chrome. Set `SHOWCASE_URL` for a different port and `CHROME_PATH` when Chrome is installed elsewhere. Images are written to `docs/images/`; desktop/mobile checks are recorded under `visual/dashboard-showcase/`.
+**Frappe v16.** Choose a chart, map DocType fields, preview the result and save its configuration. This is the current Frappe app; a shared, multi-chart dashboard builder is not yet included.
 
-### Frappe example: Chart Studio
+![AI Byters Chart Studio inside Frappe v16, previewing a regional revenue chart from DocType records](docs/images/frappe-desk-chart.png)
 
-This screenshot was captured inside Frappe v16. Chart Studio reads permitted DocType records, maps fields to a chart, previews the result and saves the individual chart configuration. It includes the Free/Premium catalog. Shared multi-chart dashboard composition is not implemented in this release.
+## Quick start
 
-![Chart Studio inside Frappe Desk, displaying an individual saved revenue chart](docs/images/frappe-desk-chart.png)
-
-Use the [Frappe installation guide](FRAPPE_README.md) for this app.
-
-## Run locally
-
-Use **Node 24** and **pnpm 10.33.0** for library development. The Frappe branch omits the root `packageManager` declaration so Bench's Yarn install can run; CI pins pnpm explicitly. Chrome smoke scripts require Node 22+. Frappe site requirements are in the separate setup guide.
-
-From the repository root, these commands work in PowerShell and POSIX shells:
+Use **Node 24** and **pnpm 10.33.0** for library development. Run these commands in PowerShell, bash or zsh:
 
 ```sh
+git clone --branch codex/frappe-marketplace https://github.com/2mdipro7/aibyters-chart-library.git
+cd aibyters-chart-library
 npm install --global pnpm@10.33.0
 pnpm install --frozen-lockfile
 pnpm build:library
 pnpm dev
 ```
 
-Open the URL printed by Vite, normally `http://localhost:5173`. Useful routes:
+Open the URL printed by Vite, usually `http://localhost:5173`. No AI-provider key is needed for the examples.
 
-| Route | Purpose |
+| Playground route | What to try |
 | --- | --- |
-| `/#/ai/studio` | Declarative requests, governance examples and document export |
-| `/#/ai/story` | Linked regional filtering, evidence/action scenes and four-format report export |
-| `/#/ai/coverage` | Execute every catalog example through the browser adapter |
-| `/#/lab/responsive` | Inspect charts at narrow and wide container sizes |
+| `/#/showcase?view=executive` | The executive dashboard above |
+| `/#/showcase?view=operations` | The operations dashboard above |
+| `/#/ai/studio` | JSON chart requests and document export |
+| `/#/ai/story` | Linked views, evidence, actions and report export |
+| `/#/ai/coverage` | An executable example for every catalog kind |
+| `/#/lab/responsive` | Charts at different container widths |
 
-No AI-provider API key is needed for these local examples. Read the [developer handoff](docs/DEVELOPER_HANDOFF.md) for architecture, host integration and verification.
+For another product, use workspace links, built package tarballs or your own registry. The `@aibyters/*` names below are workspace packages; public npm publication is a separate release step. See [installation](INSTALL.md) for integration details.
 
-## Choose the integration
+## Add a chart to your app
 
-| Package | Responsibility |
-| --- | --- |
-| `@aibyters/charts-kpi`, `charts-bi`, `charts-ds` | KPI cards, business charts, tables and statistical visuals |
-| `@aibyters/charts-geo`, `charts-network`, `charts-flow`, `charts-ai` | Geographic maps, relationships, workflows and insight/recommendation cards |
-| `@aibyters/charts-governance` | Calendar, policy diagram, enforcement flow, policy-gate Sankey, ROI waterfall and scorecard |
-| `@aibyters/core`, `layout`, `tokens`, `theme` | Chart frames, layout, design tokens and scoped themes |
-| `@aibyters/spec`, `renderer` | Typed data/spec contract, catalog, planner and native component rendering |
-| `@aibyters/agent` | JSON validation, recommendations, SDK, Fetch-compatible endpoints and visual stories |
-| `@aibyters/documents` | In-memory DOCX/PDF/XLSX/PPTX composition |
-| `@aibyters/engines` | Opt-in ECharts GL, deck.gl, D3 and ELK adapters |
-| `@aibyters/embed` | Script-based integration for non-React pages |
-
-The five fixed-content conceptual infographics and their package have been removed. They are not data-driven chart kinds. The remaining visualization catalog supports 69 kinds.
+Import the theme stylesheet once, then pass data to a component:
 
 ```tsx
 import '@aibyters/theme/styles.css';
 import { ThemeProvider } from '@aibyters/theme';
 import { LineChart } from '@aibyters/charts-bi';
 
-const rows = [{ month: 'Jan', revenue: 12 }, { month: 'Feb', revenue: 15 }];
+const revenue = [
+  { month: 'Jan', amount: 120000 },
+  { month: 'Feb', amount: 148000 },
+  { month: 'Mar', amount: 173000 },
+];
 
 export function RevenueChart() {
-  return <ThemeProvider theme="light">
-    <LineChart title="Revenue" data={rows} index="month" categories={['revenue']} />
-  </ThemeProvider>;
+  return (
+    <ThemeProvider theme="light">
+      <LineChart
+        title="Monthly revenue"
+        data={revenue}
+        index="month"
+        categories={['amount']}
+        seriesLabels={{ amount: 'Revenue' }}
+        valueFormatter={(value) => `$${(value / 1000).toFixed(0)}k`}
+      />
+    </ThemeProvider>
+  );
 }
 ```
 
-An agent can discover inputs with `getAgentManifest()` or the catalog endpoint, validate with `prepareVisualization()`, and render through a host adapter. Server-only planning uses `@aibyters/renderer/planner` without importing browser chart components.
+Set colors, typography and spacing through theme variables. Register product, client or workspace themes when you need several brands in the same application. Chart props control layout, labels, legends and interactions. The [theme guide](packages/theme/README.md) and [adoption guide](docs/ADOPTION.md) cover these controls.
 
-```ts
-import { createVisualizationClient } from '@aibyters/agent';
-const client = createVisualizationClient({ baseUrl: '/visualizations' });
-const options = await client.recommend('distribution');
-const violin = await client.catalog('violin');
-```
+## Connect an AI agent
 
-The SDK needs a mounted HTTP handler. The supplied Node example serves discovery/validation after a build:
+Agents use a typed JSON contract: discover the available charts, read the selected schema, validate a request, then render it. Each kind declares the fields and presentation options it accepts. No model provider is required by the library.
+
+After building the workspace, start the local discovery and validation server:
 
 ```sh
 node packages/agent/examples/server.mjs
 ```
 
-Open `http://127.0.0.1:8787/visualizations/catalog?compact=true`. Rendering/export needs a host-provided adapter; without it those endpoints return 501. The browser adapter needs a DOM and cannot run directly in Node. Production hosts supply authentication, tenant authorization, persistence and rendering infrastructure. See the [agent guide](packages/agent/README.md).
+Open `http://127.0.0.1:8787/visualizations/catalog?compact=true`, or call it from the SDK:
 
-## Verify changes
+```ts
+import { createVisualizationClient } from '@aibyters/agent';
+
+const charts = createVisualizationClient({
+  baseUrl: 'http://127.0.0.1:8787/visualizations',
+});
+
+const suggestions = await charts.recommend('distribution');
+const violin = await charts.catalog('violin');
+console.log(suggestions, violin);
+```
+
+The example server handles discovery and validation immediately. Rendering and file export require a host-provided adapter; those endpoints return `501` until one is configured. Browser rendering needs a DOM. A production host supplies authentication, tenant access, persistence and rendering infrastructure.
+
+Agents can customize the options exposed by each schema, including supported colors, formatting, labels, dimensions and presentation controls. The JSON API does not accept arbitrary JavaScript or every native component prop. Use the [agent guide](packages/agent/README.md) for request examples, endpoints, resource limits and visual stories.
+
+## Chart catalog
+
+The validated agent catalog contains **69 native kinds**. A few examples from each family:
+
+| Family | Examples |
+| --- | --- |
+| Business performance | Line, bar, area, combo, gauge, funnel, treemap, waterfall |
+| Statistical analysis | Violin, volcano, histogram, box plot, scatter, heatmap, control chart |
+| Maps and relationships | Choropleth, bubble map, connection map, network, dependency tree, chord |
+| Workflows and governance | Sankey, renewals calendar, policy diagram, enforcement flow, ROI waterfall, governance scorecard |
+| Summaries and decisions | Metrics, targets, progress, tables, insights and recommendations |
+
+Optional **ECharts GL, deck.gl, D3 and ELK** adapters support custom host integrations. These are separate from the native agent catalog and require their own dependencies. See the [engine guide](packages/engines/README.md).
+
+## Install in Frappe
+
+Chart Studio targets **Frappe v16** and ships its renderer with the app. It does not require ERPNext, pnpm or an AI-provider key for site use. Windows developers should run Bench in Linux, WSL or containers.
+
+```sh
+bench get-app --branch codex/frappe-marketplace https://github.com/2mdipro7/aibyters-chart-library.git
+bench --site your-site install-app aibyters_charts
+bench build --apps aibyters_charts
+bench --site your-site migrate
+```
+
+Restart a production Bench with `bench restart`, or run `bench start` for development. Open **AI Byters Charts → Chart Studio** in Desk. Follow the [Frappe setup guide](FRAPPE_README.md) for runtime requirements, permissions and Premium activation.
+
+| Frappe app plan | Included chart kinds |
+| --- | --- |
+| Free | Metric, line, bar, column, pie, donut and table |
+| Premium | The other 62 kinds, including advanced statistics, maps, flows and governance visuals |
+
+These tiers apply to the Frappe app. The source remains MIT licensed. Premium entitlement checks are implemented; pricing, payment automation and Frappe marketplace publication remain release work. See the [release checklist](docs/FRAPPE_MARKETPLACE.md) and [validation record](docs/FRAPPE_VALIDATION.md).
+
+## Export to reports
+
+Use `@aibyters/documents` to compose **DOCX, PDF, PPTX and XLSX** files. Charts are embedded images; surrounding text is editable where the format supports it, and Excel can retain the source data as cells. Exports do not create native editable Office charts.
+
+Install the optional dependencies for the formats you need. Font setup, data appendices and export sizing are covered in the [document guide](packages/documents/README.md). The Frappe app does not install the separate document-rendering service.
+
+Maps may load external geography or tiles; the operations example loads world geometry from unpkg. Configure network access and attribution for your host, and review map readiness and label readability before exporting. WebGL adapters require compatible browser hardware.
+
+## Development
 
 ```sh
 pnpm typecheck
@@ -115,20 +180,12 @@ pnpm test
 pnpm build:library
 pnpm build:playground
 node scripts/release-check.mjs
-node scripts/coverage-smoke.mjs
-node scripts/story-smoke.mjs
 ```
 
-Browser smoke scripts require Chrome and Node 22+. Set `CHROME_PATH` when Chrome is outside the script's default Windows installation path. The [handoff](docs/DEVELOPER_HANDOFF.md) includes Windows/POSIX examples and focused checks. Generated screenshots and downloads go under ignored `visual/` directories.
+On this branch, `pnpm build` verifies the bundled Frappe assets; **`pnpm build:library` compiles the library**. The [developer handoff](docs/DEVELOPER_HANDOFF.md) covers package structure, browser checks and host integration.
 
-## Boundaries and installation
+To refresh the README screenshots, start the playground and run `node scripts/dashboard-screenshots.mjs` with Node 24 and Chrome. Set `SHOWCASE_URL` for another port or `CHROME_PATH` for another Chrome installation. Images go to `docs/images/`; check results go to the ignored `visual/dashboard-showcase/` directory.
 
-Use workspace packages while developing; package tarballs or a host registry can distribute builds. Package publication and deployment into a host product are separate steps.
+## License
 
-Install optional document peers for the formats you use (`docx`, `pdf-lib`, `exceljs`, `pptxgenjs`). Optional engine peers stay outside the default chart bundle. Maps may fetch geometry or tiles and require network permission and attribution; WebGL engines require compatible browser hardware. Inspect exported labels, legends and map readiness at the intended output size.
-
-Themes can be customized for each product or workspace. Document-export font requirements and data-appendix behavior are covered in the [document export guide](packages/documents/README.md); these are separate library capabilities from the Frappe Chart Studio app.
-
-Read the [document export guide](packages/documents/README.md), [theme registry](packages/theme/README.md), [engine guide](packages/engines/README.md), [renderer contract](packages/renderer/README.md), and [adoption guide](docs/ADOPTION.md).
-
-MIT licensed; preserve [LICENSE](LICENSE) notices. Dependencies retain their own licenses. Optional commercial support is available at contact@aibyters.com.
+[MIT](LICENSE). Dependencies retain their own licenses. For commercial support, contact [contact@aibyters.com](mailto:contact@aibyters.com).

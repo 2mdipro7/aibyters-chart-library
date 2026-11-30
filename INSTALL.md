@@ -2,7 +2,7 @@
 
 This guide explains how to install and integrate the **AI Byters Visual Intelligence Library** into your own React project.
 
-For the current repository setup, agent endpoints, document exports and PNOS integration checklist, start with the [developer handoff](docs/DEVELOPER_HANDOFF.md). Package names in this guide do not imply they have been published to npm; use workspace links, packed tarballs or your configured registry.
+For repository setup, agent endpoints, document exports and host integration, start with the [developer handoff](docs/DEVELOPER_HANDOFF.md). Package names in this guide do not imply they have been published to npm; use workspace links, packed tarballs or your configured registry. To install the Frappe Desk app, follow the separate [Frappe guide](FRAPPE_README.md).
 
 ---
 
@@ -25,19 +25,19 @@ npm install -g pnpm@10.33.0
 
 ## Quick Start (Clone & Run the Playground)
 
-This gets the component explorer running locally so you can browse all 50+ charts.
+This starts the React playground, including dashboard examples and the 69-kind agent catalog.
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/2mdipro7/aibyters-chart-library.git
+git clone --branch codex/frappe-marketplace https://github.com/2mdipro7/aibyters-chart-library.git
 cd aibyters-chart-library
 
 # 2. Install all workspace dependencies
-pnpm install
+pnpm install --frozen-lockfile
 
-# 3. Start the visual playground
-cd apps/playground
-pnpm run dev
+# 3. Build the library and start the visual playground
+pnpm build:library
+pnpm dev
 ```
 
 Open **http://localhost:5173** in your browser. You'll see the full component library organized by category.
@@ -156,7 +156,7 @@ import '@aibyters/theme/styles.css';
 ```tsx
 import React from 'react';
 import { ThemeProvider } from '@aibyters/theme';
-import '@aibyters/theme/dist/index.css';
+import '@aibyters/theme/styles.css';
 
 export default function App() {
   return (
