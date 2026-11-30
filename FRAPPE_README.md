@@ -2,6 +2,10 @@
 
 This branch packages the chart library as a Frappe Desk app. Open **AI Byters Charts → Chart Studio**, or `/app/aibyters-charts`, to choose a chart, map readable DocType fields, preview and save it. No ERPNext dependency and no AI-provider key are required.
 
+![AI Byters Chart Studio running inside Frappe Desk with a saved regional revenue chart](docs/images/frappe-desk-chart.png)
+
+Actual Frappe v16 test-site screenshot using example records. See the [dashboard gallery](README.md#dashboard-examples) for richer React compositions built with the same library; those multi-chart layouts are host-product examples, not a Frappe dashboard builder.
+
 ## Free and Premium
 
 Free includes **metric, line, bar, column, pie, donut and table**. The remaining 62 analytical kinds are Premium, including violin, volcano, Sankey, maps, workflows and governance visuals. The gallery shows the full catalog and marks unavailable kinds. Both save and execution enforce the entitlement on the server, including direct document saves.

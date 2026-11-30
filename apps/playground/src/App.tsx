@@ -1,10 +1,11 @@
-import React, { useState, lazy, Suspense } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { HashRouter, Routes, Route } from 'react-router-dom';
 import { ThemeProvider } from '@aibyters/theme';
 import { Sidebar } from './components/Sidebar';
 import { SearchBar } from './components/SearchBar';
 import { ThemeToggle } from './components/ThemeToggle';
 const Overview = lazy(() => import('./pages/Overview'));
+const DashboardShowcase = lazy(() => import('./pages/DashboardShowcase'));
 
 // KPI Pages
 const MetricCardPage = lazy(() => import('./pages/kpi/MetricCardPage'));
@@ -93,6 +94,10 @@ const VisualStoryPage = lazy(() => import('./pages/VisualStory'));
 export default function App() {
   const [search, setSearch] = useState('');
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [isShowcase, setIsShowcase] = useState(() => window.location.hash.split('?')[0] === '#/showcase');
+  useEffect(() => { const update = () => setIsShowcase(window.location.hash.split('?')[0] === '#/showcase'); window.addEventListener('hashchange', update); return () => window.removeEventListener('hashchange', update); }, []);
+
+  if (isShowcase) return <ThemeProvider theme="dark"><Suspense fallback={<p role="status">Loading dashboard…</p>}><DashboardShowcase /></Suspense></ThemeProvider>;
 
   return (
     <ThemeProvider theme={theme}>

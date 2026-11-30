@@ -6,6 +6,28 @@ React charts, maps, diagrams and document exports for products and their AI agen
 
 Use native React components directly, send declarative JSON through the agent SDK, or compose a multi-scene visual story. Word, PDF, PowerPoint and Excel exports contain chart images with editable surrounding text or source cells. They are genuine files, not native editable Office chart objects.
 
+## Dashboard examples
+
+Two complete dashboard compositions, rendered with the library's real components and illustrative company data. The screenshots come from the runnable playground.
+
+### Executive overview · Asterion Energy
+
+Revenue and gross-margin trends, regional contribution, portfolio mix and an opportunity cohort funnel, with consistent currency units and a coordinated dark theme.
+
+![Asterion Energy executive dashboard with revenue, margin, regional bars, revenue mix and opportunity funnel](docs/images/dashboard-executive.png)
+
+### Operations overview · Helix Logistics
+
+Global route connections, a regional fulfillment heatmap, delivery performance against target and hub utilization in one operating view.
+
+![Helix Logistics dashboard with world routes, fulfillment heatmap, service trends and hub capacity](docs/images/dashboard-operations.png)
+
+Run `pnpm dev` after the setup below, then open `http://localhost:5173/#/showcase?view=executive` or `http://localhost:5173/#/showcase?view=operations`. Use the Executive / Operations switch to change views. The layouts also adapt to mobile screens.
+
+Start with [the dashboard source](apps/playground/src/pages/DashboardShowcase.tsx) and [scoped styles](apps/playground/src/pages/DashboardShowcase.css) to adapt the composition to your product. These examples demonstrate React dashboard composition; the [Frappe Desk app](FRAPPE_README.md) currently creates and saves individual charts. The connection map loads its world geography from unpkg.
+
+To regenerate the screenshots from a running playground, use `node scripts/dashboard-screenshots.mjs` with Node 24 and Chrome. Set `SHOWCASE_URL` for a different port and `CHROME_PATH` when Chrome is installed elsewhere. Images are written to `docs/images/`; desktop/mobile checks are recorded under `visual/dashboard-showcase/`.
+
 ## Run locally
 
 Use **Node 24** and **pnpm 10.33.0** for library development. The Frappe branch omits the root `packageManager` declaration so Bench's Yarn install can run; CI pins pnpm explicitly. Chrome smoke scripts require Node 22+. Frappe site requirements are in the separate setup guide.
