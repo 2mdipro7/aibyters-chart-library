@@ -1,6 +1,6 @@
 # AI Byters Charts for Frappe
 
-This branch packages the chart library as a Frappe Desk app with Chart Studio and five complete dashboard examples. Open **AI Byters Charts → Chart Studio**, or `/app/aibyters-charts`, to choose a chart, map readable DocType fields, preview and save it. No ERPNext dependency and no AI-provider key are required.
+This branch packages the chart library as a Frappe Desk app with Chart Studio, a no-code Dashboard Builder and five complete dashboard examples. Open **AI Byters Charts → Dashboard Builder**, or `/app/aibyters-dashboard-builder`, to select readable DocTypes, map fields, filter and summarize records, and save a custom layout. Chart Studio remains available at `/app/aibyters-charts` for individual charts. No ERPNext dependency and no AI-provider key are required.
 
 ![AI Byters Chart Studio running inside Frappe Desk with a saved regional revenue chart](docs/images/frappe-desk-chart.png)
 
@@ -20,7 +20,7 @@ Open **Dashboard Examples** from the app workspace, or use the **Dashboard examp
 
 These views use the same React components and scoped styles as the standalone playground. Tooltips, series visibility, map interaction, volcano point selection and all five dashboard tabs work inside Desk. Direct links survive refresh, and the layouts adapt to phone widths.
 
-All five examples use bundled illustrative data, identified in the header, and can be previewed on Free or Premium. They do not query your business records or change your entitlement. Chart Studio continues to enforce permissions and chart tiers for your own data. A dashboard editor, saved custom layouts and automatic DocType binding for these examples are not included.
+All five examples use bundled illustrative data, identified in the header, and can be previewed on Free or Premium. Choose **Build with my data** to open a matching unbound layout in Dashboard Builder. Select each panel's DocType and fields, then preview and save. User-data panels enforce source permissions and chart tiers. The [dashboard guide](docs/FRAPPE_DASHBOARDS.md) covers grouping, measures, filters, appearance and advanced-chart field recipes.
 
 For an existing installation, pull this branch in the app checkout, then run `bench build --apps aibyters_charts` and `bench --site your-site migrate` from the Bench directory. Restart the server and reload Desk to pick up the new page and assets.
 
@@ -46,7 +46,7 @@ bench --site your-site migrate
 bench restart
 ```
 
-Use `bench start` instead of `bench restart` in a development bench. Installing the app creates only its module, Desk Page, workspace and saved-chart DocType. It does not modify ERPNext DocTypes or override authentication. An existing site should be backed up before normal deployment.
+Use `bench start` instead of `bench restart` in a development bench. Installing the app creates its module, Desk pages, workspace and saved chart/dashboard DocTypes. It does not modify ERPNext DocTypes or override authentication. An existing site should be backed up before normal deployment.
 
 ## Build and use a chart
 
@@ -56,7 +56,7 @@ Use `bench start` instead of `bench restart` in a development bench. Installing 
 4. Preview. Refine filters when a chart expects one record or the response is truncated.
 5. Save. Ordinary Desk users see their own saved configurations; System Managers can manage all. Every execution rechecks source permissions. Frappe administrators can explicitly share configuration documents through the framework; execution and editing through this app still require the chart owner or a System Manager.
 
-V1 reads raw records, not arbitrary SQL, Script Reports or automatic grouped totals. At most 1,000 rows are queried for output; chart readability limits may be lower. A bounded 64 KiB response includes explicit truncation warnings. Numeric roles require numeric fields. Password, hidden and higher-permission-level fields are excluded even for administrators. Maps may fetch external geography or tiles; configure network access and attribution accordingly.
+Chart Studio reads raw records. Dashboard Builder also supports count, sum, average, minimum and maximum, with up to two groups and four measures per panel. Summaries fail when more than 5,000 readable records match, so incomplete totals are never displayed. Individual-record outputs are capped at 1,000 rows, with lower limits for some charts and explicit truncation warnings. Results are bounded to 64 KiB per panel. Numeric roles require numeric fields. Password, hidden and higher-permission-level fields are excluded even for administrators. SQL, Script Reports and joins are not supported. Maps may fetch external geography or tiles; configure network access and attribution accordingly.
 
 ## Premium activation
 
@@ -90,6 +90,8 @@ Use Frappe session authentication/CSRF or a scoped API user. Methods are under `
 
 `fields` is an array of field names; `encodings` maps catalog roles to those names. `filters` is an array of `{field, operator, value}` objects. No caller-supplied SQL, JS callbacks or entitlement flags are accepted. The existing library's browser/React APIs remain available to host products. These Frappe methods do not install the separate document-rendering HTTP service.
 
+Dashboard methods live under `aibyters_charts.dashboard_api`: `list_dashboards`, `get_dashboard`, `save_dashboard`, `delete_dashboard`, `preview_panel` and `run_dashboard`. Updates and deletes require the latest modification timestamp. See the [dashboard API contract](docs/FRAPPE_DASHBOARDS.md#developer-api).
+
 ## Development and checks
 
 The original pnpm monorepo remains available to library developers. Use **pnpm 10.33.0** for this workspace. To regenerate the committed Frappe renderer after a chart change:
@@ -114,5 +116,7 @@ Bench invokes Yarn 1 during app installation/build. The root `yarn.lock` support
 The browser smoke test requires a disposable `charts.localhost` site, Chrome and Node 24. Run `tests/frappe_e2e/seed.py` with the Bench Python environment after enabling `allow_tests`, then set `FRAPPE_TEST_URL`, `FRAPPE_TEST_PASSWORD` and (outside Windows) `CHROME_PATH` before running `node tests/frappe_e2e/browser.mjs`. Never seed a production site. See [validation evidence](docs/FRAPPE_VALIDATION.md) for the exact tested versions and remaining release checks.
 
 Run `node tests/frappe_e2e/dashboards.mjs` with the same environment to check dashboard navigation, tooltips, legend controls, map readiness, mobile sizing and cleanup. It captures actual Desk screenshots in `visual/frappe-dashboards/`; inspect them before copying the desktop images to `docs/images/` for publication.
+
+Run `node tests/frappe_e2e/builder.mjs` for the no-code Free dashboard workflow. `builder-premium.mjs` exercises advanced charts against stored research records. On the disposable `charts.localhost` test site only, run `test-entitlement.py enable` with Bench Python before the Premium runner and `test-entitlement.py restore` afterward, including on failure. The helper refuses to replace an existing entitlement and never stores the temporary private key. Builder evidence goes to `visual/frappe-builder/`.
 
 See [marketplace release checklist](docs/FRAPPE_MARKETPLACE.md). A working branch does not mean the app has been approved or published by Frappe Cloud.

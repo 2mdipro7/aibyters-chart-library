@@ -2,14 +2,14 @@
 
 App identifier: `aibyters_charts`. Product title: AI Byters Charts. Initial compatibility target: Frappe v16; no ERPNext requirement. App-name availability must be confirmed in the marketplace before submission.
 
-The branch provides a Python app, Desk page/workspace, permission-aware saved chart DocType, Free/Premium catalog, signed entitlements, bundled assets and tests. It has no checkout, payment credentials or automated Frappe Cloud subscription-to-token bridge.
+The branch provides a Python app, Chart Studio, a no-code Dashboard Builder, five dashboard examples, saved chart/dashboard DocTypes, a Free/Premium catalog, signed entitlements, bundled assets and tests. It has no checkout, payment credentials or automated Frappe Cloud subscription-to-token bridge.
 
 ## Before submitting
 
 - Push the branch to an owner-controlled public GitHub repository. Confirm name availability.
 - Verify a clean install, migrate, uninstall and upgrade on the intended Frappe v16 release.
 - Run server permission tests and browser checks in CI. Review security audit findings.
-- Verify chart rendering with actual ERPNext/customer data and role matrices; the app's raw DocType source is not a replacement for ERPNext report calculations.
+- Verify chart rendering with actual ERPNext/customer data and role matrices; raw records and grouped numeric summaries do not replace ERPNext report calculations.
 - Configure real paid plans/payouts in Frappe Cloud, then implement and test activation, renewal, cancellation, expiry and key rotation. Do not treat a client checkout success callback as entitlement evidence.
 - Confirm support contact, screenshots of the actual app, description, logo and commercial terms. Logo source is `aibyters_charts/public/images/logo.svg`.
 - Submit the listing for Frappe review. Do not claim approval until Frappe grants it.

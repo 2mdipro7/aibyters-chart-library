@@ -36,6 +36,11 @@
         if (current[0] !== route) return;
         const view = current[1] || 'executive';
         page.clear_inner_toolbar();
+        page.add_inner_button(__('Build with my data'), () => {
+          const template = window.AIBytersCharts?.dashboardViews().includes(view) ? view : 'executive';
+          frappe.set_route('aibyters-dashboard-builder', 'new', template);
+        });
+        page.add_inner_button(__('My dashboards'), () => frappe.set_route('aibyters-dashboard-builder'));
         if (!host.querySelector('[data-showcase]')) host.textContent = __('Loading dashboard…');
         host.setAttribute('aria-busy', 'true');
         try {

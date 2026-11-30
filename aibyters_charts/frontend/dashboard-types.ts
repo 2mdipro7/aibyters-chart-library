@@ -1,0 +1,12 @@
+export type Role = {type:string; optional?:boolean; many?:boolean};
+export type CatalogEntry = {kind:string; use:string; available:boolean; tier:string; encodings:Record<string,Role>};
+export type Field = {fieldname:string; label:string; fieldtype:string};
+export type Filter = {field:string; operator:string; value:string|number|Array<string|number>};
+export type Group = {field:string; interval:'none'|'day'|'month'|'year'};
+export type Measure = {field:string; operation:'count'|'sum'|'avg'|'min'|'max'; label:string};
+export type Panel = {id:string; title:string; description:string; kind:string; source_doctype:string; encodings:Record<string,string|string[]>; width:3|4|6|8|12; height:number; query:{mode:'records'|'aggregate'; filters:Filter[]; group_by:Group[]; measures:Measure[]}; options:{color:string; legend:boolean; decimals:number; prefix:string; suffix:string}; presentation:Record<string,string|number|boolean>};
+export type Dashboard = {version:1; title:string; description:string; theme:'dark'|'light'; panels:Panel[]};
+export type Result = {spec:any; frame:any; warnings:string[]; plan:string; row_count:number};
+export type Saved = {name:string; title:string; modified:string};
+export const numeric = (f:Field) => ['Int','Float','Currency','Percent','Rating'].includes(f.fieldtype);
+export const dated = (f:Field) => ['Date','Datetime'].includes(f.fieldtype);

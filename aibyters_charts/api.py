@@ -64,6 +64,10 @@ def _parsed(value, expected):
         _fail("Invalid or oversized chart configuration")
 
 
+def _readable_source(meta, doctype):
+    return not (meta.issingle or meta.istable or getattr(meta, "is_virtual", False)) and frappe.has_permission(doctype, "read")
+
+
 def _fields(doctype):
     if not isinstance(doctype, str) or not doctype or len(doctype) > 140:
         _fail("Invalid source")
@@ -71,7 +75,7 @@ def _fields(doctype):
         meta = frappe.get_meta(doctype)
     except Exception:
         _fail("Unknown source")
-    if meta.issingle or meta.istable or getattr(meta, "is_virtual", False) or not frappe.has_permission(doctype, "read"):
+    if not _readable_source(meta, doctype):
         frappe.throw(_("Source is not readable"), frappe.PermissionError)
     fields = {"name": {"fieldname": "name", "label": _("ID"), "fieldtype": "Data"}}
     for field in meta.fields:
@@ -198,8 +202,9 @@ def list_sources():
     result = []
     for row in frappe.get_all("DocType", fields=["name", "module", "issingle", "istable"], filters={"issingle": 0, "istable": 0}, limit_page_length=0):
         try:
-            _fields(row.name)
-            result.append({"name": row.name, "label": row.name})
+            # Expected omissions must not enqueue permission-error dialogs in Desk.
+            if _readable_source(frappe.get_meta(row.name), row.name):
+                result.append({"name": row.name, "label": row.name})
         except (frappe.PermissionError, frappe.ValidationError):
             continue
     return sorted(result, key=lambda x: x["label"])

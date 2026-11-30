@@ -72,6 +72,11 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           node tests/frappe_e2e/browser.mjs
           node tests/frappe_e2e/dashboards.mjs
+          node tests/frappe_e2e/builder.mjs
+          node tests/frappe_e2e/builder-lifecycle.mjs
+          /tmp/chart-bench/env/bin/python tests/frappe_e2e/test-entitlement.py enable
+          trap '/tmp/chart-bench/env/bin/python "$GITHUB_WORKSPACE/tests/frappe_e2e/test-entitlement.py" restore; kill "$SERVER_PID" || true' EXIT
+          node tests/frappe_e2e/builder-premium.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -79,3 +84,4 @@ jobs:
           path: |
             visual/frappe-smoke/
             visual/frappe-dashboards/
+            visual/frappe-builder/

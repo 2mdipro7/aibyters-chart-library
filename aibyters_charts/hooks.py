@@ -7,5 +7,5 @@ app_license = "MIT"
 app_home = "/app/aibyters-charts"
 app_logo_url = "/assets/aibyters_charts/images/logo.svg"
 
-has_permission = {"AI Byters Chart": "aibyters_charts.permissions.has_permission"}
-permission_query_conditions = {"AI Byters Chart": "aibyters_charts.permissions.permission_query"}
+has_permission = {"AI Byters Chart": "aibyters_charts.permissions.has_permission", "AI Byters Dashboard": "aibyters_charts.dashboard_permissions.has_permission"}
+permission_query_conditions = {"AI Byters Chart": "aibyters_charts.permissions.permission_query", "AI Byters Dashboard": "aibyters_charts.dashboard_permissions.permission_query"}

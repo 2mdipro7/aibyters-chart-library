@@ -14,7 +14,7 @@ Charts, maps and diagrams for your product and its AI agents. Build interactive 
 | Other web frameworks | Mount a chart with the script-based [embed package](packages/embed/README.md). |
 | Desktop application | Render in an Electron, Tauri or WebView2 web surface. Packaging, the native bridge and desktop testing belong to the host app; this repository does not ship an `.exe` or a native Windows chart SDK. |
 | AI agent | Discover chart schemas, submit JSON, validate and render through the [agent API](packages/agent/README.md). |
-| Frappe Desk | Install [Chart Studio and the dashboard collection](FRAPPE_README.md). Explore complete dashboards or create charts from permitted DocType records. |
+| Frappe Desk | Install [Chart Studio and Dashboard Builder](FRAPPE_README.md). Choose DocTypes, map fields and customize dashboards without coding. |
 | Reports and presentations | Compose files with the [document package](packages/documents/README.md). |
 
 This branch, `codex/frappe-marketplace`, includes both the library and the Frappe app. The same dashboard components run in the web playground and inside Frappe Desk.
@@ -55,7 +55,21 @@ The screenshots below were captured inside **Frappe v16**. These are interactive
 
 All five layouts adapt to smaller screens. In Frappe, open `/app/aibyters-dashboards/{view}`; in the standalone playground, open `/#/showcase?view={view}`. Choose `executive`, `operations`, `research`, `risk` or `quality`. Both hosts use the same [dashboard source](apps/playground/src/pages/DashboardShowcase.tsx), [analytical panels](apps/playground/src/pages/AdvancedShowcases.tsx) and [styles](apps/playground/src/pages/DashboardShowcase.css).
 
-The dashboard collection uses bundled example data and is available on both app plans. Connecting these layouts to your own business data requires a host integration; a dashboard editor and automatic DocType binding are not included. Chart Studio remains the place to create and save individual charts from your records.
+The dashboard collection uses bundled example data and is available on both app plans. Choose **Build with my data** to start a matching layout in Dashboard Builder, then select your DocTypes and fields. Premium charts require Premium when connected to your records.
+
+### Your records · Your dashboard
+
+Open **AI Byters Charts → Dashboard Builder**. Start from a blank canvas or one of five layouts, choose readable DocTypes, map fields and add filters. Summarize records by count, sum, average, minimum or maximum, with category and date groups. Set panel sizes, colors, number formats and the dashboard theme, then save and bookmark the result.
+
+![Saved revenue and risk dashboard inside Frappe, querying persisted DocType records](docs/images/frappe-bound-dashboard.png)
+
+![No-code dashboard builder inside Frappe, with DocType selection, groups, measures and field mapping](docs/images/frappe-dashboard-builder.png)
+
+These captures use records stored in a disposable Frappe test site. Reopening or refreshing a saved dashboard queries current records and rechecks permissions. Summaries are capped at 5,000 matching records and refuse partial totals; individual-record charts have explicit truncation warnings. See the [operator guide](docs/FRAPPE_DASHBOARDS.md) for field recipes, limits and the dashboard API.
+
+Premium panels use the same field-binding workflow. This saved research dashboard reads 48 DocType measurements into volcano, violin, control and box plots:
+
+![Research dashboard inside Frappe, with volcano, violin, control and box plots bound to stored measurements](docs/images/frappe-bound-research.png)
 
 ### Chart Studio · Frappe Desk
 
@@ -178,7 +192,7 @@ bench build --apps aibyters_charts
 bench --site your-site migrate
 ```
 
-Restart a production Bench with `bench restart`, or run `bench start` for development. Open **AI Byters Charts → Chart Studio** or **Dashboard Examples** in Desk. Follow the [Frappe setup guide](FRAPPE_README.md) for runtime requirements, permissions and Premium activation.
+Restart a production Bench with `bench restart`, or run `bench start` for development. Open **AI Byters Charts → Dashboard Builder**, **Chart Studio** or **Dashboard Examples** in Desk. Follow the [Frappe setup guide](FRAPPE_README.md) for runtime requirements, permissions and Premium activation.
 
 | Frappe app plan | Included chart kinds |
 | --- | --- |

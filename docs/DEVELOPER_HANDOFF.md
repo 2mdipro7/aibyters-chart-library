@@ -2,7 +2,7 @@
 
 This repository contains the chart library, a Vite playground, portable integration APIs and, on this branch, the Frappe Chart Studio app. Host-product deployment, a hosted rendering service and an AI model provider are separate integration steps. No provider key is needed for the included examples.
 
-The README screenshots show five full dashboards and Chart Studio running inside Frappe v16. Executive, Operations, Research, Risk and Quality share React components and styles with the playground, including volcano, violin, risk matrix, control and box plots. They use bundled illustrative data; custom dashboard editing and automatic DocType binding are not included. Chart Studio creates and saves individual charts from permission-filtered records, with 25 Free kinds and 44 additional Premium kinds.
+The README shows five example dashboards, Chart Studio and a custom dashboard running inside Frappe v16. Executive, Operations, Research, Risk and Quality examples share React components and styles with the playground. Dashboard Builder uses the same native chart renderer with operator-selected DocTypes, fields, filters and summaries. It saves configuration and queries current permission-filtered records on load/refresh. Both Chart Studio and Dashboard Builder use 25 Free kinds and 44 additional Premium kinds. Read the [dashboard guide](FRAPPE_DASHBOARDS.md) for the API contract and limits.
 
 ## First run
 
@@ -32,6 +32,10 @@ These commands work in PowerShell, bash and zsh. `pnpm build:library` builds lib
 | `apps/playground/src/pages/AdvancedShowcases.tsx` | Research, risk and quality panels with deterministic, reconciled example datasets |
 | `aibyters_charts/frontend/index.tsx` | Frappe bundle exports for chart rendering and dashboard mount/unmount |
 | `aibyters_charts/ai_byters_charts/page/aibyters_dashboards` | Native Desk page, route lifecycle and scoped host styles |
+| `aibyters_charts/frontend/DashboardBuilder.tsx` | No-code configuration, preview, saved-dashboard lifecycle and responsive canvas |
+| `aibyters_charts/dashboard_api.py` | Strict dashboard validation, permission-filtered queries, bounded aggregation and timestamp conflicts |
+| `aibyters_charts/dashboard_permissions.py` | Owner/manager access restrictions for API, lists and direct DocType access |
+| `aibyters_charts/ai_byters_charts/doctype/ai_byters_dashboard` | Saved configuration schema, direct-save validation and real Frappe tests |
 | `aibyters_charts/license.py` | Canonical Free tier membership and signed Premium entitlement verification |
 | `apps/playground/src/pages/AgentStudio.tsx` | Agent requests and governance export examples |
 | `apps/playground/src/pages/AgentCoverage.tsx` | All catalog example rendering |

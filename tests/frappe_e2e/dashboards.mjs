@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import {readChromePort} from './chrome-port.mjs';
 
 const base = process.env.FRAPPE_TEST_URL ?? 'http://127.0.0.1:8008';
 const password = process.env.FRAPPE_TEST_PASSWORD;
@@ -27,8 +28,7 @@ try {
   if (!sid) throw Error('Session cookie missing');
   browser = spawn(chrome, ['--headless=new', '--no-first-run', ...(process.env.CI ? ['--no-sandbox'] : []),
     '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { windowsHide: true, stdio: 'ignore' });
-  for (let i = 0; i < 100 && !existsSync(join(profile, 'DevToolsActivePort')); i++) await pause(100);
-  const port = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0];
+  const port = await readChromePort(profile);
   const tabs = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
   socket = new WebSocket(tabs.find(t => t.type === 'page').webSocketDebuggerUrl);
   await new Promise((r, j) => { socket.onopen = r; socket.onerror = j; });
