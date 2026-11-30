@@ -6,7 +6,7 @@ import { join, resolve, dirname } from 'node:path';
 
 const base = process.env.SHOWCASE_URL ?? 'http://127.0.0.1:5173';
 const chrome = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const output = resolve('docs/images');
+const output = resolve(process.env.SHOWCASE_SCREENSHOT_DIR ?? 'docs/images');
 const evidence = resolve('visual/dashboard-showcase');
 mkdirSync(output, {recursive: true});
 mkdirSync(evidence, {recursive: true});
@@ -50,10 +50,10 @@ try {
     writeFileSync(path, Buffer.from(shot.data, 'base64'));
   };
   await send('Page.enable'); await send('Runtime.enable');
-  for (const view of ['executive', 'operations']) {
+  for (const view of ['executive', 'operations', 'research', 'risk', 'quality']) {
     await send('Emulation.setDeviceMetricsOverride', {width: 1600, height: 1200, deviceScaleFactor: 1.5, mobile: false});
     await send('Page.navigate', {url: `${base}/#/showcase?view=${view}`});
-    await until(`document.querySelector('[data-showcase="${view}"]') && document.querySelectorAll('[data-showcase] svg').length>=4`, `${view} dashboard charts`);
+    await until(`document.querySelector('[data-showcase="${view}"]') && document.querySelectorAll('.showcase-panel').length===4 && document.querySelectorAll('.showcase-panel svg').length>=3`, `${view} dashboard charts`);
     if (view === 'operations') await until(`document.querySelectorAll('.rsm-geography').length>5`, 'geographic map geometry');
     await pause(1000);
     if (await evaluate('document.documentElement.scrollWidth>innerWidth+2')) throw Error(`${view}: desktop horizontal overflow`);
@@ -62,7 +62,7 @@ try {
     report.checks.push(`${view}: populated chart dashboard and desktop width`);
     await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 900, deviceScaleFactor: 1, mobile: false});
     await send('Page.reload');
-    await until(`document.querySelector('[data-showcase="${view}"]') && document.querySelectorAll('[data-showcase] svg').length>=4`, `${view} mobile charts`);
+    await until(`document.querySelector('[data-showcase="${view}"]') && document.querySelectorAll('.showcase-panel').length===4 && document.querySelectorAll('.showcase-panel svg').length>=3`, `${view} mobile charts`);
     if (view === 'operations') await until(`document.querySelectorAll('.rsm-geography').length>5`, 'mobile geographic map');
     await pause(1000);
     if (await evaluate('document.documentElement.scrollWidth>innerWidth+2')) throw Error(`${view}: mobile horizontal overflow`);

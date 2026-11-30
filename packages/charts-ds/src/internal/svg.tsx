@@ -8,7 +8,9 @@ export function niceTicks(lo: number, hi: number, count: number): number[] {
   const rawStep = (hi - lo) / Math.max(1, count - 1);
   const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
   const norm = rawStep / mag;
-  const step = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10) * mag;
+  // Choose the closest useful interval; always rounding up can leave only one
+  // tick on narrow decimal domains (for example, thickness near 10 mm).
+  const step = (norm < Math.sqrt(2) ? 1 : norm < Math.sqrt(10) ? 2 : norm < Math.sqrt(50) ? 5 : 10) * mag;
   const out: number[] = [];
   const start = Math.ceil(lo / step) * step;
   for (let v = start; v <= hi + step * 1e-9; v += step) out.push(Number(v.toFixed(10)));

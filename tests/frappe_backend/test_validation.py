@@ -40,6 +40,18 @@ class PermissionTests(unittest.TestCase):
             self.assertEqual(permissions.permission_query("bob"), "1=0")
 
 class ValidationTests(unittest.TestCase):
+    def test_expanded_free_catalog_and_retained_premium_gate(self):
+        with patch.object(api, "_plan", return_value=("free", "missing")):
+            catalog = api.get_catalog()
+            self.assertEqual(len(catalog["free_kinds"]), 25)
+            self.assertEqual(sum(item["available"] for item in catalog["kinds"]), 25)
+            self.assertEqual(sum(item["tier"] == "premium" for item in catalog["kinds"]), 44)
+            for kind in ("gauge", "heatmap", "histogram", "risk_matrix", "waterfall"):
+                self.assertEqual(api._entry(kind)["kind"], kind)
+            for kind in ("volcano", "violin", "control", "choropleth"):
+                with self.assertRaises(PermissionError):
+                    api._entry(kind)
+
     def validate(self, fields, filters, encodings):
         with patch.object(api, "_entry", return_value=ENTRY), patch.object(api, "_fields", return_value=FIELDS):
             return api._validate("metric", "Test", fields, filters, encodings)

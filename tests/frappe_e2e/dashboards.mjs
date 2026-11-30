@@ -98,13 +98,38 @@ try {
   await send('Page.reload', { ignoreCache: true });
   await wait(`document.querySelector('[data-showcase="operations"]') && document.querySelectorAll('.rsm-geography').length>150`);
   report.checks.push('Direct operations route survives browser refresh');
-  for (const view of ['operations', 'executive']) {
+  for (const view of ['research', 'risk', 'quality']) {
+    await evaluate(`document.querySelector('[data-view="${view}"]').click()`);
+    await wait(`document.querySelector('[data-showcase="${view}"]') && document.querySelectorAll('.showcase-panel').length===4 && document.querySelectorAll('.showcase-panel svg').length>=3`);
+    await check(view + ' has four KPIs and four library chart panels', `document.querySelectorAll('.showcase-kpi').length===4 && document.querySelectorAll('.showcase-panel').length===4 && frappe.get_route()[1]==='${view}'`);
+    await send('Page.reload', { ignoreCache: true });
+    await wait(`document.querySelector('[data-showcase="${view}"]') && document.querySelectorAll('.showcase-panel svg').length>=3`);
+    if (view === 'research') {
+      await wait(`document.querySelectorAll('.recharts-scatter-symbol').length===32`);
+      await check('Research counts reconcile with 32 screened materials', `JSON.stringify([...document.querySelectorAll('.showcase-kpi strong')].map(e=>e.textContent))===JSON.stringify(['32','10','6','36'])`);
+      const point = await evaluate(`(()=>{const r=document.querySelector('.recharts-scatter-symbol').getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2};})()`);
+      await send('Input.dispatchMouseEvent', { type: 'mousePressed', button: 'left', clickCount: 1, ...point });
+      await send('Input.dispatchMouseEvent', { type: 'mouseReleased', button: 'left', clickCount: 1, ...point });
+      await wait(`document.querySelector('.showcase-selection').textContent.startsWith('Material ')`);
+      report.checks.push('Volcano point click displays its effect and adjusted p-value');
+    }
+    if (view === 'risk') {
+      await check('Risk matrix plots five named risks and two high scores', `document.querySelectorAll('.showcase-risk-matrix [title]').length===5 && document.querySelectorAll('.showcase-kpi strong')[1].textContent==='2'`);
+      await check('Risk matrix has separate numbered axes', `(()=>{const matrix=document.querySelector('.showcase-risk-matrix [role="img"]');const rows=matrix.children;return rows[0].getBoundingClientRect().right<=rows[2].getBoundingClientRect().left && rows[1].textContent==='54321' && rows[3].textContent==='12345';})()`);
+    }
+    if (view === 'quality') await check('Quality counts reconcile with measurements and defects', `JSON.stringify([...document.querySelectorAll('.showcase-kpi strong')].map(e=>e.textContent))===JSON.stringify(['24','10.005 mm','2','40'])`);
+    await capture('frappe-dashboard-' + view + '.png');
+    report.checks.push(view + ' direct route survives refresh');
+  }
+  for (const view of ['operations', 'executive', 'research', 'risk', 'quality']) {
     await evaluate(`frappe.set_route('aibyters-dashboards','${view}');true`);
     await wait(`!!document.querySelector('[data-showcase="${view}"]')`);
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 900, deviceScaleFactor: 1, mobile: true });
     await pause(600);
     await check(view + ' fits a 390px viewport', `document.documentElement.scrollWidth<=innerWidth+2 && [...document.querySelectorAll('.ab-dashboard-host,.showcase,.showcase-panel')].every(e=>e.scrollWidth<=e.clientWidth+2)`);
     await capture('frappe-dashboard-' + view + '-mobile.png');
+    await evaluate(`document.querySelector('.showcase-panel').scrollIntoView({block:'start'});true`);
+    await capture('frappe-dashboard-' + view + '-mobile-detail.png');
   }
   await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 1200, deviceScaleFactor: 1, mobile: false });
   await evaluate(`frappe.set_route('aibyters-charts');true`);

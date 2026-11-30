@@ -44,34 +44,11 @@ export function RiskMatrixChart({
 
   return (
     <WidgetCard title={title} description={description} className={className}>
-      <div style={{ width: "100%", position: "relative", padding: "20px 0 0 20px" }}>
-        
-        {/* Y Axis Label */}
-        <div style={{
-          position: "absolute",
-          left: -10,
-          top: "50%",
-          transform: "translateY(-50%) rotate(-90deg)",
-          fontSize: "12px",
-          fontWeight: 600,
-          color: "var(--vi-color-text-secondary)"
-        }}>
-          Likelihood
+      <div role="img" aria-label="Risk matrix: likelihood increases from 1 at the bottom to 5 at the top; impact increases from 1 to 5 left to right." style={{ display: "grid", gridTemplateColumns: "20px 20px minmax(0, 1fr)", gridTemplateRows: "300px 20px 20px", width: "100%", minWidth: 0, color: "var(--vi-color-text-secondary)", fontSize: "12px" }}>
+        <div style={{ writingMode: "vertical-rl", transform: "rotate(180deg)", alignSelf: "center", justifySelf: "center", fontWeight: 600 }}>Likelihood</div>
+        <div aria-hidden="true" style={{ display: "grid", gridTemplateRows: "repeat(5, 1fr)", gap: "4px", textAlign: "center", alignItems: "center" }}>
+          {[5, 4, 3, 2, 1].map(tick => <span key={tick}>{tick}</span>)}
         </div>
-
-        {/* X Axis Label */}
-        <div style={{
-          position: "absolute",
-          bottom: -20,
-          left: "50%",
-          transform: "translateX(-50%)",
-          fontSize: "12px",
-          fontWeight: 600,
-          color: "var(--vi-color-text-secondary)"
-        }}>
-          Impact
-        </div>
-
         <div style={{ 
           display: "grid", 
           gridTemplateColumns: "repeat(5, 1fr)", 
@@ -123,10 +100,14 @@ export function RiskMatrixChart({
             );
           })}
         </div>
+        <div aria-hidden="true" style={{ gridColumn: 3, display: "grid", gridTemplateColumns: "repeat(5, minmax(0, 1fr))", gap: "4px", textAlign: "center", alignItems: "center" }}>
+          {[1, 2, 3, 4, 5].map(tick => <span key={tick}>{tick}</span>)}
+        </div>
+        <div style={{ gridColumn: 3, textAlign: "center", fontWeight: 600 }}>Impact</div>
       </div>
-      
+
       {/* Legend */}
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", marginTop: "32px", fontSize: "12px" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", marginTop: "12px", fontSize: "12px" }}>
         {data.map(item => (
           <div key={item.id} style={{ display: "flex", alignItems: "center", gap: "6px" }}>
             <span style={{ fontWeight: "bold", color: "var(--vi-color-text-secondary)" }}>{item.id}:</span>

@@ -12,7 +12,7 @@
           '/assets/aibyters_charts/vendor/aibyters-charts.js',
         ]).then(() => {
           clearTimeout(deadline);
-          if (!window.AIBytersCharts?.mountDashboard) {
+          if (!window.AIBytersCharts?.mountDashboard || !window.AIBytersCharts?.dashboardViews) {
             reject(new Error(__('Dashboard assets are missing or outdated. Run bench build and reload.')));
           } else resolve();
         }).catch(error => { clearTimeout(deadline); reject(error); });
@@ -36,18 +36,17 @@
         if (current[0] !== route) return;
         const view = current[1] || 'executive';
         page.clear_inner_toolbar();
-        if (!['executive', 'operations'].includes(view)) {
-          window.AIBytersCharts?.unmountDashboard(host);
-          host.removeAttribute('aria-busy');
-          host.textContent = __('Dashboard not found. Choose Executive or Operations from the dashboard collection.');
-          page.add_inner_button(__('Dashboard collection'), () => frappe.set_route(route));
-          return;
-        }
         if (!host.querySelector('[data-showcase]')) host.textContent = __('Loading dashboard…');
         host.setAttribute('aria-busy', 'true');
         try {
           await assets();
           if (ticket !== generation || frappe.get_route()[0] !== route) return;
+          if (!window.AIBytersCharts.dashboardViews().includes(view)) {
+            window.AIBytersCharts.unmountDashboard(host);
+            host.textContent = __('Dashboard not found. Choose a view from the dashboard collection.');
+            page.add_inner_button(__('Dashboard collection'), () => frappe.set_route(route));
+            return;
+          }
           // React owns the host contents after its first mount; later views update that root.
           window.AIBytersCharts.mountDashboard(host, {
             view,

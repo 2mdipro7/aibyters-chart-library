@@ -48,3 +48,14 @@
   .showcase .showcase-panel { padding: 17px 14px; }
   .showcase .showcase-footer span:last-child { display: none; }
 }
+
+/* Five dashboard choices wrap naturally in narrow host containers. */
+.showcase .showcase-view-switch { flex-wrap: wrap; max-width: 100%; justify-content: flex-end; }
+.showcase .showcase-view-switch button { white-space: nowrap; }
+.showcase .showcase-selection { min-height: 32px; padding-top: 8px; color: #9ab6ae; font-size: 11px; }
+.showcase .showcase-risk-matrix .vi-widget-card { background: transparent !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; }
+.showcase .showcase-risk-matrix .vi-widget-card__header { display: none !important; }
+.showcase .showcase-risk-matrix .vi-widget-card__body { padding: 0 0 8px !important; }
+@media (max-width: 520px) { .showcase .showcase-view-switch { justify-content: flex-start; } .showcase .showcase-view-switch button { flex: 1 1 auto; padding: 9px 10px; } }
+@container showcase (max-width: 520px) { .showcase .showcase-view-switch { justify-content: flex-start; } .showcase .showcase-view-switch button { flex: 1 1 auto; padding: 9px 10px; } }
+.showcase .showcase-example { display: inline; color: #a8c9bd; }

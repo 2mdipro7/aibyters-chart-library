@@ -31,11 +31,29 @@ The screenshots below were captured inside **Frappe v16**. These are interactive
 
 ### Helix Logistics · Operations overview
 
-**Frappe Desk.** Global routes, regional fulfillment, delivery performance and hub capacity. Switch between Executive and Operations without leaving Desk.
+**Frappe Desk.** Global routes, regional fulfillment, delivery performance and hub capacity. Switch between all five dashboards without leaving Desk.
 
 ![Helix Logistics dashboard running inside Frappe Desk, with global routes, a fulfillment heatmap, delivery performance and hub capacity](docs/images/frappe-dashboard-operations.png)
 
-Both layouts adapt to smaller screens. In Frappe, open `/app/aibyters-dashboards/executive` or `/app/aibyters-dashboards/operations`. The standalone playground keeps the same views at `/#/showcase?view=executive` and `/#/showcase?view=operations`. Both hosts use the same [dashboard source](apps/playground/src/pages/DashboardShowcase.tsx) and [styles](apps/playground/src/pages/DashboardShowcase.css).
+### Northstar Materials · Research insights
+
+**Frappe Desk.** Screen 32 materials with a volcano plot, select a point to inspect its effect and adjusted p-value, then compare follow-up strength measurements with violin plots, averages and a histogram.
+
+![Northstar Materials research dashboard inside Frappe Desk, showing a volcano plot, violin distributions, formulation means and a histogram](docs/images/frappe-dashboard-research.png)
+
+### Meridian Group · Risk intelligence
+
+**Frappe Desk.** Place five operational risks on a numbered likelihood–impact matrix. Compare exposure scores, mitigation progress and the severity mix, with the same risk IDs across panels.
+
+![Meridian Group risk dashboard inside Frappe Desk, showing a risk matrix, exposure scores, mitigation progress and severity mix](docs/images/frappe-dashboard-risk.png)
+
+### Arcwell Manufacturing · Process quality
+
+**Frappe Desk.** Follow 24 batch measurements against control limits, inspect the two out-of-control readings, compare shift distributions and prioritize defect categories with a Pareto chart.
+
+![Arcwell Manufacturing quality dashboard inside Frappe Desk, showing process control, a measurement histogram, box plots and a Pareto chart](docs/images/frappe-dashboard-quality.png)
+
+All five layouts adapt to smaller screens. In Frappe, open `/app/aibyters-dashboards/{view}`; in the standalone playground, open `/#/showcase?view={view}`. Choose `executive`, `operations`, `research`, `risk` or `quality`. Both hosts use the same [dashboard source](apps/playground/src/pages/DashboardShowcase.tsx), [analytical panels](apps/playground/src/pages/AdvancedShowcases.tsx) and [styles](apps/playground/src/pages/DashboardShowcase.css).
 
 The dashboard collection uses bundled example data and is available on both app plans. Connecting these layouts to your own business data requires a host integration; a dashboard editor and automatic DocType binding are not included. Chart Studio remains the place to create and save individual charts from your records.
 
@@ -64,6 +82,9 @@ Open the URL printed by Vite, usually `http://localhost:5173`. No AI-provider ke
 | --- | --- |
 | `/#/showcase?view=executive` | The executive dashboard above |
 | `/#/showcase?view=operations` | The operations dashboard above |
+| `/#/showcase?view=research` | Volcano screening, violin distributions and follow-up measurements |
+| `/#/showcase?view=risk` | Risk matrix, exposure and mitigation |
+| `/#/showcase?view=quality` | Control limits, box plots, histogram and Pareto analysis |
 | `/#/ai/studio` | JSON chart requests and document export |
 | `/#/ai/story` | Linked views, evidence, actions and report export |
 | `/#/ai/coverage` | An executable example for every catalog kind |
@@ -161,8 +182,10 @@ Restart a production Bench with `bench restart`, or run `bench start` for develo
 
 | Frappe app plan | Included chart kinds |
 | --- | --- |
-| Free | Metric, line, bar, column, pie, donut and table |
-| Premium | The other 62 kinds, including advanced statistics, maps, flows and governance visuals |
+| Free · 25 kinds | Metric, delta, target, progress, sparkline, line, area, stacked area, bar, column, ranked bar, lollipop, pie, donut, scatter, bubble, combo, funnel, gauge, treemap, heatmap, histogram, risk matrix, waterfall and table |
+| Premium · 44 more kinds | Includes violin, volcano, box plot, control chart, maps, Sankeys, workflows and governance visuals |
+
+Free covers everyday reporting, distributions and risk assessment. Every dashboard example is open to either plan, so you can explore the advanced visuals before activating Premium for your own records.
 
 These tiers apply to the Frappe app. The source remains MIT licensed. Premium entitlement checks are implemented; pricing, payment automation and Frappe marketplace publication remain release work. See the [release checklist](docs/FRAPPE_MARKETPLACE.md) and [validation record](docs/FRAPPE_VALIDATION.md).
 

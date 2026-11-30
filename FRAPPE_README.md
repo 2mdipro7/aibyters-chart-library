@@ -1,10 +1,10 @@
 # AI Byters Charts for Frappe
 
-This branch packages the chart library as a Frappe Desk app with Chart Studio and two complete dashboard examples. Open **AI Byters Charts → Chart Studio**, or `/app/aibyters-charts`, to choose a chart, map readable DocType fields, preview and save it. No ERPNext dependency and no AI-provider key are required.
+This branch packages the chart library as a Frappe Desk app with Chart Studio and five complete dashboard examples. Open **AI Byters Charts → Chart Studio**, or `/app/aibyters-charts`, to choose a chart, map readable DocType fields, preview and save it. No ERPNext dependency and no AI-provider key are required.
 
 ![AI Byters Chart Studio running inside Frappe Desk with a saved regional revenue chart](docs/images/frappe-desk-chart.png)
 
-Actual Frappe v16 test-site screenshot using example records. The [dashboard gallery](README.md#dashboard-examples) also shows the complete executive and operations dashboards running inside Desk.
+Actual Frappe v16 test-site screenshot using example records. The [dashboard gallery](README.md#dashboard-examples) also shows Executive, Operations, Research, Risk and Quality dashboards running inside Desk.
 
 ## Dashboard collection
 
@@ -14,16 +14,21 @@ Open **Dashboard Examples** from the app workspace, or use the **Dashboard examp
 | --- | --- | --- |
 | Asterion Energy | `/app/aibyters-dashboards/executive` | Revenue, margin, regional contribution, portfolio mix and pipeline |
 | Helix Logistics | `/app/aibyters-dashboards/operations` | Global routes, fulfillment heatmap, service trend and hub capacity |
+| Northstar Materials | `/app/aibyters-dashboards/research` | Clickable volcano plot, violin distributions, formulation means and histogram |
+| Meridian Group | `/app/aibyters-dashboards/risk` | Numbered risk matrix, exposure scores, mitigation progress and severity mix |
+| Arcwell Manufacturing | `/app/aibyters-dashboards/quality` | Control chart, measurement histogram, shift box plots and defect Pareto |
 
-These views use the same React components and scoped styles as the standalone playground. Tooltips, series visibility, map interaction and the Executive/Operations switch work inside Desk. Direct links survive refresh, and the layouts adapt to phone widths.
+These views use the same React components and scoped styles as the standalone playground. Tooltips, series visibility, map interaction, volcano point selection and all five dashboard tabs work inside Desk. Direct links survive refresh, and the layouts adapt to phone widths.
 
-Both examples use bundled illustrative data, identified in the header, and can be previewed on Free or Premium. They do not query your business records or change your entitlement. Chart Studio continues to enforce permissions and chart tiers for your own data. A dashboard editor, saved custom layouts and automatic DocType binding for these examples are not included.
+All five examples use bundled illustrative data, identified in the header, and can be previewed on Free or Premium. They do not query your business records or change your entitlement. Chart Studio continues to enforce permissions and chart tiers for your own data. A dashboard editor, saved custom layouts and automatic DocType binding for these examples are not included.
 
 For an existing installation, pull this branch in the app checkout, then run `bench build --apps aibyters_charts` and `bench --site your-site migrate` from the Bench directory. Restart the server and reload Desk to pick up the new page and assets.
 
 ## Free and Premium
 
-Free includes **metric, line, bar, column, pie, donut and table**. The remaining 62 analytical kinds are Premium, including violin, volcano, Sankey, maps, workflows and governance visuals. The gallery shows the full catalog and marks unavailable kinds. Both save and execution enforce the entitlement on the server, including direct document saves.
+Free includes **25 kinds**: metric, delta, target, progress, sparkline, line, area, stacked area, bar, column, ranked bar, lollipop, pie, donut, scatter, bubble, combo, funnel, gauge, treemap, heatmap, histogram, risk matrix, waterfall and table.
+
+The remaining **44 kinds** are Premium, including violin, volcano, box plot, control chart, Sankey, maps, workflows and governance visuals. The gallery gets availability from the server and marks unavailable kinds. Both save and execution enforce the entitlement, including direct document saves. `aibyters_charts/license.py` is the source of truth for Free membership; the UI derives its counts from the catalog.
 
 Pricing, payments and Frappe Cloud subscription provisioning are **not configured**. This release provides the product tiers and an entitlement adapter, not a billing service. Invalid, missing, wrong-site or expired entitlements return the app to Free without deleting saved charts.
 

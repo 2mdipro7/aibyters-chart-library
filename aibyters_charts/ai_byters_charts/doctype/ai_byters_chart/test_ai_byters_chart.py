@@ -9,6 +9,26 @@ class TestAIBytersChart(FrappeTestCase):
     def tearDown(self):
         frappe.set_user("Administrator")
 
+    def test_new_free_charts_execute_and_save_without_premium(self):
+        from unittest.mock import patch
+        frappe.set_user("Administrator")
+        # Use an existing numeric metadata field, avoiding schema-changing fixtures
+        # whose DDL commits can escape the test transaction on MariaDB.
+        source, measure = "DocType", "max_attachments"
+        filters = [{"field": "name", "operator": "=", "value": "ToDo"}]
+        expected = frappe.db.get_value(source, "ToDo", measure)
+        with patch.object(api, "_plan", return_value=("free", "missing")):
+            catalog = api.get_catalog()
+            self.assertEqual(sum(row["available"] for row in catalog["kinds"]), 25)
+            gauge = api.preview_chart("gauge", source, [measure], filters, {"value": measure})
+            self.assertEqual(gauge["frame"]["rows"], [{measure: expected}])
+            saved = api.save_chart("Attachment limits", "histogram", source, [measure], filters, {"value": measure})
+            result = api.run_chart(saved["name"])
+            self.assertEqual(result["spec"]["kind"], "histogram")
+            self.assertEqual(result["frame"]["rows"], [{measure: expected}])
+            self.assertRaises(frappe.PermissionError, api.preview_chart, "violin", source, [measure], filters, {"value": measure})
+            self.assertRaises(frappe.PermissionError, api.save_chart, "Premium blocked", "volcano", source, [measure], filters, {"x": measure, "y": measure})
+
     def test_signed_premium_entitlement_and_revocation(self):
         import base64
         import time
@@ -36,7 +56,7 @@ class TestAIBytersChart(FrappeTestCase):
         self.assertRaises(frappe.PermissionError, api.get_catalog)
         frappe.set_user("Administrator")
         with self.assertRaises(frappe.PermissionError):
-            api.preview_chart("gauge", "User", ["name"], [], {"value": "name"})
+            api.preview_chart("volcano", "User", ["name"], [], {"x": "name", "y": "name"})
 
     def test_document_validation_rejects_invalid_direct_rest_style_save(self):
         frappe.set_user("Administrator")

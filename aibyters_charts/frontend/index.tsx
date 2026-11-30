@@ -2,13 +2,15 @@
 export * from '../../packages/embed/src/index';
 import { createRoot, type Root } from 'react-dom/client';
 import { ThemeProvider } from '@aibyters/theme';
-import DashboardShowcase, { type DashboardShowcaseProps } from '../../apps/playground/src/pages/DashboardShowcase';
+import DashboardShowcase, { isShowcaseView, SHOWCASE_VIEWS, type DashboardShowcaseProps } from '../../apps/playground/src/pages/DashboardShowcase';
+
+export function dashboardViews() { return [...SHOWCASE_VIEWS]; }
 
 const dashboards = new WeakMap<HTMLElement, Root>();
 
 export function mountDashboard(element: HTMLElement, options: DashboardShowcaseProps) {
-  if (options.view !== 'executive' && options.view !== 'operations') {
-    throw new Error('Choose an executive or operations dashboard.');
+  if (!isShowcaseView(options.view)) {
+    throw new Error('Choose a view from the dashboard collection.');
   }
   let root = dashboards.get(element);
   if (!root) {

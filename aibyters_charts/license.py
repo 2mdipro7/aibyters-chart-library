@@ -5,7 +5,12 @@ import math
 import re
 import time
 
-FREE_KINDS = ("metric", "line", "bar", "column", "pie", "donut", "table")
+FREE_KINDS = (
+    "metric", "line", "bar", "column", "pie", "donut", "table",
+    "delta", "target", "progress", "sparkline", "area", "stacked_area",
+    "scatter", "bubble", "combo", "ranked_bar", "lollipop", "funnel",
+    "gauge", "treemap", "heatmap", "histogram", "risk_matrix", "waterfall",
+)
 
 
 def _decode(value):

@@ -3,6 +3,7 @@ import { ComboChart, BarChart, DonutChart, FunnelChart, LineChart } from '@aibyt
 import { HeatmapChart } from '@aibyters/charts-ds';
 import { ConnectionMap } from '@aibyters/charts-geo';
 import './DashboardShowcase.css';
+import AdvancedShowcases from './AdvancedShowcases';
 
 const palette = ['#54d9b0', '#5bbbd0', '#a992e8', '#e8b86d'];
 const revenue = [
@@ -30,14 +31,27 @@ const money = (n: number) => `$${n}m`;
 const percent = (n: number) => `${n}%`;
 const common = { variant: 'plain' as const, hideTitle: true, animate: false, fontSize: 11 };
 
-export type ShowcaseView = 'executive' | 'operations';
+export const SHOWCASE_VIEWS = ['executive', 'operations', 'research', 'risk', 'quality'] as const;
+export type ShowcaseView = typeof SHOWCASE_VIEWS[number];
+export function isShowcaseView(value: unknown): value is ShowcaseView { return typeof value === 'string' && (SHOWCASE_VIEWS as readonly string[]).includes(value); }
+const labels: Record<ShowcaseView, { tab: string; heading: string; company: string; description: string; section: string }> = {
+  executive: { tab: 'Executive', heading: 'EXECUTIVE OVERVIEW', company: 'Asterion Energy', description: 'A clearer view of growth, across every horizon.', section: 'PERFORMANCE AT A GLANCE' },
+  operations: { tab: 'Operations', heading: 'OPERATIONS OVERVIEW', company: 'Helix Logistics', description: 'A connected view of the network in motion.', section: 'NETWORK AT A GLANCE' },
+  research: { tab: 'Research', heading: 'EXPERIMENT SCREENING', company: 'Northstar Materials', description: 'Explore formulation results and find promising candidates.', section: 'SCREENING AT A GLANCE' },
+  risk: { tab: 'Risk', heading: 'ENTERPRISE RISK', company: 'Meridian Group', description: 'A clear view of exposure and mitigation progress.', section: 'RISK AT A GLANCE' },
+  quality: { tab: 'Quality', heading: 'PROCESS QUALITY', company: 'Arcwell Manufacturing', description: 'Track process variation and prioritize quality improvements.', section: 'QUALITY AT A GLANCE' },
+};
 export interface DashboardShowcaseProps {
   view?: ShowcaseView;
   onViewChange?: (view: ShowcaseView) => void;
   homeHref?: string;
   embedded?: boolean;
 }
-function currentView(): ShowcaseView { return typeof window !== 'undefined' && new URLSearchParams(window.location.hash.split('?')[1] || '').get('view') === 'operations' ? 'operations' : 'executive'; }
+function currentView(): ShowcaseView {
+  if (typeof window === 'undefined') return 'executive';
+  const value = new URLSearchParams(window.location.hash.split('?')[1] || '').get('view');
+  return isShowcaseView(value) ? value : 'executive';
+}
 function Panel({ title, subtitle, badge, className = '', children }: { title: string; subtitle: string; badge?: string; className?: string; children: React.ReactNode }) {
   return <section className={`showcase-panel ${className}`}><div className="showcase-panel-heading"><div><h2>{title}</h2><p>{subtitle}</p></div>{badge && <span className="showcase-badge">{badge}</span>}</div>{children}</section>;
 }
@@ -60,18 +74,18 @@ export default function DashboardShowcase({ view: controlledView, onViewChange, 
   };
   const executive = view === 'executive';
   return <div className={`showcase${embedded ? ' showcase--embedded' : ''}`} data-showcase={view}><div className="showcase-shell">
-    <div className="showcase-top"><a href={homeHref} className="showcase-brand"><span className="showcase-logo">✳</span><strong>AI BYTERS</strong><i /> <span>DASHBOARD COLLECTION</span></a><span className="showcase-top-note">{embedded ? 'Example data · FY 2025' : 'A closer look at your business'}</span></div>
-    <div className="showcase-intro"><div><div className="showcase-eyebrow"><span /> {executive ? 'EXECUTIVE OVERVIEW' : 'OPERATIONS OVERVIEW'} <em> /  2025</em></div><h1>{executive ? 'Asterion Energy' : 'Helix Logistics'}</h1><p>{executive ? 'A clearer view of growth, across every horizon.' : 'A connected view of the network in motion.'}</p></div><div className="showcase-view-switch" role="group" aria-label="Choose dashboard"><button type="button" aria-pressed={executive} onClick={() => changeView('executive')}>Executive</button><button type="button" aria-pressed={!executive} onClick={() => changeView('operations')}>Operations</button></div></div>
-    <div className="showcase-section-label"><span>{executive ? 'PERFORMANCE AT A GLANCE' : 'NETWORK AT A GLANCE'}</span><span>JAN — DEC 2025</span></div>
+    <div className="showcase-top"><a href={homeHref} className="showcase-brand"><span className="showcase-logo">✳</span><strong>AI BYTERS</strong><i /> <span>DASHBOARD COLLECTION</span></a><span className={`showcase-top-note${embedded || (view !== 'executive' && view !== 'operations') ? ' showcase-example' : ''}`}>{embedded || (view !== 'executive' && view !== 'operations') ? 'Example data · FY 2025' : 'A closer look at your business'}</span></div>
+    <div className="showcase-intro"><div><div className="showcase-eyebrow"><span /> {labels[view].heading} <em> /  2025</em></div><h1>{labels[view].company}</h1><p>{labels[view].description}</p></div><div className="showcase-view-switch" role="group" aria-label="Choose dashboard">{SHOWCASE_VIEWS.map(option => <button key={option} type="button" data-view={option} aria-pressed={view === option} onClick={() => changeView(option)}>{labels[option].tab}</button>)}</div></div>
+    <div className="showcase-section-label"><span>{labels[view].section}</span><span>JAN — DEC 2025</span></div>
     {executive ? <><Kpis items={[{ label: 'Total revenue', value: '$186.7m', change: '↑ 18.4%', note: 'vs. prior year' }, { label: 'Gross margin', value: '38.6%', change: '↑ 2.8 pts', note: 'vs. prior year' }, { label: 'Active customers', value: '1,284', change: '↑ 12.6%', note: 'vs. prior year' }, { label: 'Opportunity pipeline', value: '$86.0m', change: '↑ 9.2%', note: 'vs. prior year' }]} />
       <div className="showcase-grid"><Panel className="showcase-main" title="Revenue trajectory" subtitle="Revenue and gross margin · monthly" badge="FY 2025"><ComboChart {...common} title="Revenue and gross margin" data={revenue.map(row => ({ ...row, 'Gross margin': Math.round(row['Gross profit'] / row.Revenue * 1000) / 10 }))} index="month" barCategories={['Revenue']} lineCategories={['Gross margin']} secondaryAxis secondaryFormatter={percent} colors={palette} height={230} valueFormatter={money} legend={{ align: 'start' }} /></Panel>
       <Panel className="showcase-side" title="Revenue by region" subtitle="Contribution by market · USD"><BarChart {...common} title="Revenue by region" data={regions} index="region" categories={['Revenue']} colors={[palette[0]]} height={230} legend={false} valueFormatter={money} /></Panel>
       <Panel title="Revenue mix" subtitle="Share of annual revenue"><DonutChart {...common} title="Revenue mix" data={mix} dataKey="value" nameKey="name" colors={palette} height={210} centerLabel="Revenue" centerValue="100%" legend={{ align: 'start' }} valueFormatter={money} /></Panel>
-      <Panel className="showcase-wide" title="Opportunity pipeline" subtitle="Qualified cohort progressing through stages · USD"><FunnelChart {...common} title="Opportunity pipeline" data={pipeline} dataKey="value" nameKey="stage" colors={palette} height={210} showConversion={false} valueFormatter={money} /></Panel></div></> : <><Kpis items={[{ label: 'Shipments delivered', value: '2.48m', change: '↑ 14.2%', note: 'vs. prior year' }, { label: 'On-time delivery', value: '97.2%', change: '↑ 1.6 pts', note: 'vs. prior year' }, { label: 'Key hub utilization', value: '79.8%', change: '↑ 3.1 pts', note: 'vs. prior year' }, { label: 'Active hubs', value: '42', change: '↑ 4 hubs', note: 'vs. prior year' }]} />
+      <Panel className="showcase-wide" title="Opportunity pipeline" subtitle="Qualified cohort progressing through stages · USD"><FunnelChart {...common} title="Opportunity pipeline" data={pipeline} dataKey="value" nameKey="stage" colors={palette} height={210} showConversion={false} valueFormatter={money} /></Panel></div></> : view === 'operations' ? <><Kpis items={[{ label: 'Shipments delivered', value: '2.48m', change: '↑ 14.2%', note: 'vs. prior year' }, { label: 'On-time delivery', value: '97.2%', change: '↑ 1.6 pts', note: 'vs. prior year' }, { label: 'Key hub utilization', value: '79.8%', change: '↑ 3.1 pts', note: 'vs. prior year' }, { label: 'Active hubs', value: '42', change: '↑ 4 hubs', note: 'vs. prior year' }]} />
       <div className="showcase-grid"><Panel className="showcase-main showcase-map" title="Connected network" subtitle="Key routes across the global hub network" badge="GLOBAL"><ConnectionMap title="Global logistics connections" points={points} connections={connections} color="#54d9b0" /></Panel>
       <Panel className="showcase-side" title="Fulfillment by region" subtitle="On-time delivery by day · %"><HeatmapChart {...common} title="Fulfillment by region" data={heat} colorScale={{ min: '#142d32', max: '#54d9b0' }} domain={[90, 100]} height={270} valueFormatter={percent} /></Panel>
       <Panel className="showcase-wide" title="Service trend" subtitle="Recent 8 weeks · on-time delivery against target"><LineChart {...common} title="Service trend" data={service} index="week" categories={['On time', 'Target']} colors={[palette[0], palette[2]]} height={200} yDomain={[90, 100]} valueFormatter={percent} legend={{ align: 'start' }} showDots={false} /></Panel>
-      <Panel title="Hub capacity" subtitle="Utilization across key hubs"><BarChart {...common} title="Hub capacity" data={capacity} index="hub" categories={['Utilization']} colors={[palette[1]]} height={200} legend={false} valueFormatter={percent} /></Panel></div></>}
+      <Panel title="Hub capacity" subtitle="Utilization across key hubs"><BarChart {...common} title="Hub capacity" data={capacity} index="hub" categories={['Utilization']} colors={[palette[1]]} height={200} legend={false} valueFormatter={percent} /></Panel></div></> : <AdvancedShowcases view={view} />}
     <footer className="showcase-footer"><span>AI BYTERS <b> / </b> DASHBOARD COLLECTION</span><span>DESIGNED FOR CLEARER DECISIONS</span></footer>
   </div></div>;
 }
