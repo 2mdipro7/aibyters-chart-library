@@ -17,7 +17,7 @@ Charts, maps and diagrams for your product and its AI agents. Build interactive 
 | Frappe Desk | Install [Chart Studio and Dashboard Builder](FRAPPE_README.md). Choose DocTypes, map fields and customize dashboards without coding. |
 | Reports and presentations | Compose files with the [document package](packages/documents/README.md). |
 
-This branch, `codex/frappe-marketplace`, includes both the library and the Frappe app. The same dashboard components run in the web playground and inside Frappe Desk.
+This branch, `frappe-marketplace`, includes both the library and the Frappe app. The same dashboard components run in the web playground and inside Frappe Desk.
 
 ## Dashboard examples
 
@@ -82,7 +82,7 @@ Premium panels use the same field-binding workflow. This saved research dashboar
 Use **Node 24** and **pnpm 10.33.0** for library development. Run these commands in PowerShell, bash or zsh:
 
 ```sh
-git clone --branch codex/frappe-marketplace https://github.com/2mdipro7/aibyters-chart-library.git
+git clone --branch frappe-marketplace https://github.com/2mdipro7/aibyters-chart-library.git
 cd aibyters-chart-library
 npm install --global pnpm@10.33.0
 pnpm install --frozen-lockfile
@@ -186,7 +186,7 @@ Optional **ECharts GL, deck.gl, D3 and ELK** adapters support custom host integr
 Chart Studio targets **Frappe v16** and ships its renderer with the app. It does not require ERPNext, pnpm or an AI-provider key for site use. Windows developers should run Bench in Linux, WSL or containers.
 
 ```sh
-bench get-app --branch codex/frappe-marketplace https://github.com/2mdipro7/aibyters-chart-library.git
+bench get-app --branch frappe-marketplace https://github.com/2mdipro7/aibyters-chart-library.git
 bench --site your-site install-app aibyters_charts
 bench build --apps aibyters_charts
 bench --site your-site migrate

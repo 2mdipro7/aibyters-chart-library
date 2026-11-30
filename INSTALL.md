@@ -29,7 +29,7 @@ This starts the React playground, including dashboard examples and the 69-kind a
 
 ```bash
 # 1. Clone the repository
-git clone --branch codex/frappe-marketplace https://github.com/2mdipro7/aibyters-chart-library.git
+git clone --branch frappe-marketplace https://github.com/2mdipro7/aibyters-chart-library.git
 cd aibyters-chart-library
 
 # 2. Install all workspace dependencies

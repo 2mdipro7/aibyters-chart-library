@@ -39,7 +39,7 @@ All code retains its MIT license. The offering sells managed integration, update
 Target: **Frappe v16**, with the Python and Node versions required by that Frappe release. The app uses Python 3.14+ and ships a prebuilt, self-contained renderer. No pnpm installation is needed for site use. Windows developers should run Bench in Linux/WSL or containers.
 
 ```sh
-bench get-app --branch codex/frappe-marketplace https://github.com/2mdipro7/aibyters-chart-library.git
+bench get-app --branch frappe-marketplace https://github.com/2mdipro7/aibyters-chart-library.git
 bench --site your-site install-app aibyters_charts
 bench build --apps aibyters_charts
 bench --site your-site migrate

@@ -3,7 +3,7 @@ permissions:
   contents: read
 on:
   push:
-    branches: [codex/frappe-marketplace]
+    branches: [frappe-marketplace]
   pull_request:
   workflow_dispatch:
 jobs:
