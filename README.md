@@ -8,15 +8,15 @@ Use native React components directly, send declarative JSON through the agent SD
 
 ## Dashboard examples
 
-Two complete dashboard compositions, rendered with the library's real components and illustrative company data. The screenshots come from the runnable playground.
+**These two dashboards run in the standalone React playground.** They demonstrate layouts a host product can build with the library, using illustrative company data. The current Frappe app provides Chart Studio for individual charts; these multi-chart dashboard layouts have not been integrated into Frappe.
 
-### Executive overview · Asterion Energy
+### React example: executive overview · Asterion Energy
 
 Revenue and gross-margin trends, regional contribution, portfolio mix and an opportunity cohort funnel, with consistent currency units and a coordinated dark theme.
 
 ![Asterion Energy executive dashboard with revenue, margin, regional bars, revenue mix and opportunity funnel](docs/images/dashboard-executive.png)
 
-### Operations overview · Helix Logistics
+### React example: operations overview · Helix Logistics
 
 Global route connections, a regional fulfillment heatmap, delivery performance against target and hub utilization in one operating view.
 
@@ -27,6 +27,14 @@ Run `pnpm dev` after the setup below, then open `http://localhost:5173/#/showcas
 Start with [the dashboard source](apps/playground/src/pages/DashboardShowcase.tsx) and [scoped styles](apps/playground/src/pages/DashboardShowcase.css) to adapt the composition to your product. These examples demonstrate React dashboard composition; the [Frappe Desk app](FRAPPE_README.md) currently creates and saves individual charts. The connection map loads its world geography from unpkg.
 
 To regenerate the screenshots from a running playground, use `node scripts/dashboard-screenshots.mjs` with Node 24 and Chrome. Set `SHOWCASE_URL` for a different port and `CHROME_PATH` when Chrome is installed elsewhere. Images are written to `docs/images/`; desktop/mobile checks are recorded under `visual/dashboard-showcase/`.
+
+### Frappe example: Chart Studio
+
+This screenshot was captured inside Frappe v16. Chart Studio reads permitted DocType records, maps fields to a chart, previews the result and saves the individual chart configuration. It includes the Free/Premium catalog. Shared multi-chart dashboard composition is not implemented in this release.
+
+![Chart Studio inside Frappe Desk, displaying an individual saved revenue chart](docs/images/frappe-desk-chart.png)
+
+Use the [Frappe installation guide](FRAPPE_README.md) for this app.
 
 ## Run locally
 
@@ -45,7 +53,7 @@ Open the URL printed by Vite, normally `http://localhost:5173`. Useful routes:
 
 | Route | Purpose |
 | --- | --- |
-| `/#/ai/studio` | Declarative requests, PN governance examples and document export |
+| `/#/ai/studio` | Declarative requests, governance examples and document export |
 | `/#/ai/story` | Linked regional filtering, evidence/action scenes and four-format report export |
 | `/#/ai/coverage` | Execute every catalog example through the browser adapter |
 | `/#/lab/responsive` | Inspect charts at narrow and wide container sizes |
@@ -115,11 +123,11 @@ Browser smoke scripts require Chrome and Node 22+. Set `CHROME_PATH` when Chrome
 
 ## Boundaries and installation
 
-Use workspace packages while developing; package tarballs or a host registry can distribute builds. This repository change does **not** publish packages or deploy an integration into PNOS or another product.
+Use workspace packages while developing; package tarballs or a host registry can distribute builds. Package publication and deployment into a host product are separate steps.
 
 Install optional document peers for the formats you use (`docx`, `pdf-lib`, `exceljs`, `pptxgenjs`). Optional engine peers stay outside the default chart bundle. Maps may fetch geometry or tiles and require network permission and attribution; WebGL engines require compatible browser hardware. Inspect exported labels, legends and map readiness at the intended output size.
 
-The PN registry preset is provisional and configurable; supply an approved client/workspace palette. PDF multilingual text requires a supplied font and optional fontkit. Editorial document data appendices are opt-in; Excel retains all supplied rows by default.
+Themes can be customized for each product or workspace. Document-export font requirements and data-appendix behavior are covered in the [document export guide](packages/documents/README.md); these are separate library capabilities from the Frappe Chart Studio app.
 
 Read the [document export guide](packages/documents/README.md), [theme registry](packages/theme/README.md), [engine guide](packages/engines/README.md), [renderer contract](packages/renderer/README.md), and [adoption guide](docs/ADOPTION.md).
 

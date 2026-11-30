@@ -1,6 +1,8 @@
 # Developer handoff
 
-This repository contains the chart library, a Vite playground and portable integration APIs. It does not contain a deployed PNOS integration, a hosted rendering service or a configured AI model provider. No provider key is needed for the included examples.
+This repository contains the chart library, a Vite playground, portable integration APIs and, on this branch, the Frappe Chart Studio app. Host-product deployment, a hosted rendering service and an AI model provider are separate integration steps. No provider key is needed for the included examples.
+
+The Asterion Energy and Helix Logistics dashboard screenshots are standalone React playground compositions. The Frappe app currently creates and saves individual charts; those multi-chart dashboards are not implemented inside Frappe. The Chart Studio screenshot in the Frappe guide is from an actual Frappe v16 test site.
 
 ## First run
 
@@ -105,7 +107,7 @@ Dedicated engine subpaths (`/echarts`, `/deck`, `/d3`, `/elk`, `/capabilities`) 
 
 DOCX/PDF/PPTX use chart images and editable surrounding narrative. XLSX uses pictures plus typed source-data cells. None creates native editable Office chart objects. Editorial data appendices default off; enable `includeData` deliberately. Their default row limit is 100 with an explicit omission note; XLSX retains every supplied row unless explicitly capped. Browser SVG capture uses HTML foreignObject; prefer PNG for Office portability. The documents package rasterizes self-contained geometry SVG and does not accept foreignObject input directly.
 
-The PN preset is provisional and configurable. Supply an approved palette and register client/workspace overrides from authenticated host context. The registry is in memory, not persistence or access control. Maps may fetch external geometry/tiles and need permitted networking, CORS and attribution; small countries may not resolve at coarse scales. WebGL captures the current raster frame; wait for rendering and provide a 2D fallback where needed. Review fonts, legends and dense charts at the actual export size.
+Configure product-specific theme palettes and register client/workspace overrides from authenticated host context. The registry is in memory, not persistence or access control. Maps may fetch external geometry/tiles and need permitted networking, CORS and attribution; small countries may not resolve at coarse scales. WebGL captures the current raster frame; wait for rendering and provide a 2D fallback where needed. Review fonts, legends and dense charts at the actual export size.
 
 ## Verification
 
