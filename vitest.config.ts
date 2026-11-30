@@ -9,7 +9,7 @@ import { defineConfig } from "vitest/config";
  * - `*.test.tsx` -> jsdom environment (React components)
  *
  * `@aibyters/*` resolves straight to each package's `src/index.ts`, mirroring the `paths` in
- * tsconfig.base.json, so tests never require a prior `pnpm build`.
+ * tsconfig.base.json, so tests never require a prior `pnpm build:library`.
  */
 const packagesDir = resolve(__dirname, "packages");
 const alias = Object.fromEntries(

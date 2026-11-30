@@ -1,4 +1,4 @@
-// Real SVG smoke without an automation dependency. Run after `pnpm build`.
+// Real SVG smoke without an automation dependency. Run after `pnpm build:library`.
 // CHROME_PATH may point at Chrome/Chromium on another operating system.
 import { createServer } from 'node:http';
 import { readFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';

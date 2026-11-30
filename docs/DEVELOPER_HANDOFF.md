@@ -4,7 +4,7 @@ This repository contains the chart library, a Vite playground and portable integ
 
 ## First run
 
-Use Node 24 and the package-manager pin `pnpm@10.33.0`; development was verified with Node 24.15.0. The root manifest declares Node >=18.18 / pnpm >=9, but the browser smoke scripts use Node's built-in WebSocket and require Node 22+. Use the verified setup for the complete workflow.
+Use Node 24 and `pnpm@10.33.0` for library development. This Frappe branch omits the root package-manager declaration for compatibility with Bench's Yarn installer; CI pins pnpm explicitly. Browser smoke scripts use Node's built-in WebSocket and require Node 22+. For the Frappe site installation, use [the Frappe guide](../FRAPPE_README.md).
 
 Run from the cloned repository root:
 
@@ -13,11 +13,11 @@ npm install --global pnpm@10.33.0
 node --version
 pnpm --version
 pnpm install --frozen-lockfile
-pnpm build
+pnpm build:library
 pnpm dev
 ```
 
-These commands work in PowerShell, bash and zsh. `pnpm build` builds library packages in workspace dependency order and creates ESM, CommonJS and TypeScript declarations. It does not build the playground; `pnpm build:playground` does. `pnpm dev` starts Vite, normally on port 5173; use the printed URL if that port is occupied. Stop it with Ctrl+C.
+These commands work in PowerShell, bash and zsh. `pnpm build:library` builds library packages in workspace dependency order and creates ESM, CommonJS and TypeScript declarations. It does not build the playground; `pnpm build:playground` does. `pnpm dev` starts Vite, normally on port 5173; use the printed URL if that port is occupied. Stop it with Ctrl+C.
 
 `pnpm-workspace.yaml` discovers `packages/*` and `apps/*`. Keep the lockfile with dependency changes. The pinned pnpm currently warns that root `pnpm.overrides` is ignored; do not assume those overrides enforce resolved versions. Inspect the lockfile when changing dependency constraints.
 
@@ -61,7 +61,7 @@ The default endpoint prefix is `/visualizations`:
 
 Mount `createVisualizationHandler()` in the host's Fetch-compatible server and point `createVisualizationClient({baseUrl})` at it. The host supplies `authorize`, authenticated fetch behavior and an `AgentAdapter`. Tenant/theme selectors do not grant authorization. Retain request/resource budgets and bound the host browser pool.
 
-For local discovery and validation, after `pnpm build`:
+For local discovery and validation, after `pnpm build:library`:
 
 ```sh
 node packages/agent/examples/server.mjs
@@ -114,7 +114,7 @@ Run from the root:
 ```sh
 pnpm typecheck
 pnpm test
-pnpm build
+pnpm build:library
 pnpm build:playground
 node scripts/release-check.mjs
 ```

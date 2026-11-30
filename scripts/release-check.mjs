@@ -2,7 +2,7 @@
 /**
  * Pre-publish gate for every workspace package under packages/*.
  *
- * Run after `pnpm build`:  node scripts/release-check.mjs
+ * Run after `pnpm build:library`:  node scripts/release-check.mjs
  * Exit code 1 (with one line per problem) when any package is not publishable.
  *
  * Checks, per package:
@@ -69,7 +69,7 @@ for (const { dir, name, pkg } of packages) {
   }
 
   for (const file of ["index.js", "index.cjs", "index.d.ts"]) {
-    if (!existsSync(join(dir, "dist", file))) fail(name, `dist/${file} is missing (run "pnpm build" first)`);
+    if (!existsSync(join(dir, "dist", file))) fail(name, `dist/${file} is missing (run "pnpm build:library" first)`);
   }
   const dts = join(dir, "dist", "index.d.ts");
   if (existsSync(dts)) {

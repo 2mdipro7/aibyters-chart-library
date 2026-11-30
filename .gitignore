@@ -22,3 +22,7 @@ storybook-static
 
 # visual regression screenshots (scripts/visual-check.mjs)
 visual/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/

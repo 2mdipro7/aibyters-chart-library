@@ -26,7 +26,7 @@ copied automatically on every build. It is copied:
 pnpm install
 pnpm typecheck
 pnpm test
-pnpm build
+pnpm build:library
 node scripts/release-check.mjs
 pnpm size
 pnpm build:playground && pnpm test:visual

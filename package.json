@@ -4,21 +4,20 @@
   "private": true,
   "description": "AI Byters Visual Intelligence Library — monorepo root",
   "license": "MIT",
-  "packageManager": "pnpm@10.33.0",
   "engines": {
-    "node": ">=18.18",
-    "pnpm": ">=9"
+    "node": ">=18.18"
   },
   "scripts": {
     "dev": "pnpm --filter playground dev",
-    "build": "pnpm -r --filter \"@aibyters/*\" run build",
+    "build": "node scripts/frappe/verify-assets.mjs",
+    "build:library": "pnpm -r --filter \"@aibyters/*\" run build",
     "build:playground": "pnpm --filter playground build",
     "typecheck": "pnpm -r --filter \"@aibyters/*\" run typecheck",
     "test": "vitest run",
     "test:visual": "node scripts/visual-check.mjs",
     "clean": "pnpm -r run clean",
     "size": "node scripts/bundle-size.mjs",
-    "prebuild": "node scripts/copy-license.mjs"
+    "prebuild:library": "node scripts/copy-license.mjs"
   },
   "devDependencies": {
     "@types/react": "^18.3.31",

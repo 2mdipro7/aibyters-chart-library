@@ -1,0 +1,13 @@
+{
+  "doctype": "Workspace",
+  "name": "AI Byters Charts",
+  "label": "AI Byters Charts",
+  "title": "AI Byters Charts",
+  "module": "AI Byters Charts",
+  "icon": "chart",
+  "public": 1,
+  "is_hidden": 0,
+  "content": "[{\"id\":\"charts-header\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">AI Byters Charts</span>\",\"col\":12}},{\"id\":\"charts-studio\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Chart Studio\",\"col\":4}}]",
+  "shortcuts": [{"label": "Chart Studio", "type": "Page", "link_to": "aibyters-charts", "color": "Teal"}],
+  "roles": [{"role": "Desk User"}]
+}

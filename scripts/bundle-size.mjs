@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Prints the raw and gzipped size of each packages/<name>/dist/index.js (plus index.cjs and
- * index.css when present) as a Markdown table. Run after `pnpm build`:
+ * index.css when present) as a Markdown table. Run after `pnpm build:library`:
  *
  *   node scripts/bundle-size.mjs            # table on stdout
  *   node scripts/bundle-size.mjs --json     # machine-readable
@@ -43,7 +43,7 @@ if (json) {
 }
 
 const missing = rows.filter((r) => !r.esm);
-console.log("### Bundle size (after `pnpm build`)\n");
+console.log("### Bundle size (after `pnpm build:library`)\n");
 console.log("| Package | ESM raw | ESM gzip | CJS gzip | CSS gzip |");
 console.log("| --- | ---: | ---: | ---: | ---: |");
 let totalGzip = 0;
@@ -56,4 +56,4 @@ for (const r of rows) {
   console.log(`| ${r.name} | ${fmt(r.esm.raw)} | ${fmt(r.esm.gzip)} | ${r.cjs ? fmt(r.cjs.gzip) : "-"} | ${r.css ? fmt(r.css.gzip) : "-"} |`);
 }
 console.log(`| **Total (ESM gzip)** | | **${fmt(totalGzip)}** | | |`);
-if (missing.length) console.log(`\n_${missing.length} package(s) have no dist/index.js; run \`pnpm build\` first._`);
+if (missing.length) console.log(`\n_${missing.length} package(s) have no dist/index.js; run \`pnpm build:library\` first._`);

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aibyters_charts"
+version = "0.1.0"
+description = "Permission-aware chart studio for Frappe Desk, with Free and Premium catalogs"
+authors = [{name = "AI Byters", email = "contact@aibyters.com"}]
+requires-python = ">=3.14"
+readme = "FRAPPE_README.md"
+license = "MIT"
+dependencies = ["cryptography>=44.0.0"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["aibyters_charts"]
+
+[tool.bench.frappe-dependencies]
+frappe = ">=16.0.0,<17.0.0"

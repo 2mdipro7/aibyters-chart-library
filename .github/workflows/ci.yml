@@ -20,8 +20,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Reads the "packageManager" field from package.json, so the pnpm version is pinned in one place.
       - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
 
       - uses: actions/setup-node@v4
         with:
@@ -38,7 +39,7 @@ jobs:
         run: pnpm test
 
       - name: Build packages
-        run: pnpm build
+        run: pnpm build:library
 
       - name: Build playground
         run: pnpm build:playground

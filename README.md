@@ -1,19 +1,21 @@
 # AI Byters Visual Intelligence Library
 
+**Frappe marketplace branch:** install and use the Desk app with the [Frappe setup guide](FRAPPE_README.md). It offers seven Free chart types and a Premium advanced catalog. See the [release checklist](docs/FRAPPE_MARKETPLACE.md) for billing and submission steps still required. The original library documentation follows.
+
 React charts, maps, diagrams and document exports for products and their AI agents. The validated agent catalog covers **69 native analytical kinds**, including violin and volcano plots, gauges, treemaps, heatmaps, maps, workflows, renewals calendars and governance visuals.
 
 Use native React components directly, send declarative JSON through the agent SDK, or compose a multi-scene visual story. Word, PDF, PowerPoint and Excel exports contain chart images with editable surrounding text or source cells. They are genuine files, not native editable Office chart objects.
 
 ## Run locally
 
-Use **Node 24** and **pnpm 10.33.0** for the verified development setup. This revision was checked with Node 24.15.0. The root manifest declares Node >=18.18 and pnpm >=9; the Chrome smoke scripts require Node 22+.
+Use **Node 24** and **pnpm 10.33.0** for library development. The Frappe branch omits the root `packageManager` declaration so Bench's Yarn install can run; CI pins pnpm explicitly. Chrome smoke scripts require Node 22+. Frappe site requirements are in the separate setup guide.
 
 From the repository root, these commands work in PowerShell and POSIX shells:
 
 ```sh
 npm install --global pnpm@10.33.0
 pnpm install --frozen-lockfile
-pnpm build
+pnpm build:library
 pnpm dev
 ```
 
@@ -80,7 +82,7 @@ Open `http://127.0.0.1:8787/visualizations/catalog?compact=true`. Rendering/expo
 ```sh
 pnpm typecheck
 pnpm test
-pnpm build
+pnpm build:library
 pnpm build:playground
 node scripts/release-check.mjs
 node scripts/coverage-smoke.mjs

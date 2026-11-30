@@ -7,7 +7,7 @@
  * writes a screenshot per route and width into visual/ (git-ignored) and fails when any page
  * logs a console error or an uncaught exception.
  *
- *   pnpm build && pnpm build:playground && node scripts/visual-check.mjs
+ *   pnpm build:library && pnpm build:playground && node scripts/visual-check.mjs
  *
  * Options
  *   --widths 360,768,1280   override the widths
@@ -48,7 +48,7 @@ function skip(message) {
   process.exit(0);
 }
 
-if (!existsSync(join(distDir, "index.html"))) skip(`${distDir}/index.html not found. Run "pnpm build && pnpm build:playground" first.`);
+if (!existsSync(join(distDir, "index.html"))) skip(`${distDir}/index.html not found. Run "pnpm build:library && pnpm build:playground" first.`);
 if (!existsSync(registryFile)) skip(`${registryFile} not found.`);
 
 // --- routes -------------------------------------------------------------------------------
