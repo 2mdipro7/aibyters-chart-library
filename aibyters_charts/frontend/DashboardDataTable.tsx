@@ -1,0 +1,16 @@
+import type {Panel, Result} from './dashboard-types';
+
+const guidance:Record<string,string>={
+ violin:'Compare distributions with care. Check the sample count and measurement units, especially for small samples.',
+ box_plot:'Check the sample count and measurement units; small samples may not describe a stable distribution.',
+ control:'Control limits must be established from an appropriate baseline. Review how the mean and limits were calculated and check the units.',
+ volcano:'Use valid effect estimates and statistical significance inputs. Ordinary business totals do not supply p-values.',
+ risk_matrix:'Review the scoring rubric and labels. Ordinal risk scores are not measured probabilities.'
+};
+const display=(value:unknown):string=>value==null?'':typeof value==='object'?JSON.stringify(value):String(value);
+export const csvCell=(value:unknown):string=>{let s=display(value);if(typeof value==='string'&&/^(?:[\t\r\n]|[\s\x00-\x1f]*[=+\-@])/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`};
+export function DashboardDataTable({panel,result}:{panel:Panel;result:Result}){
+ const fields=result.frame?.fields||[],rows=result.frame?.rows||[],metadata=result.metadata;
+ const download=()=>{const csv=[fields.map((f:any)=>csvCell(f.label||f.key)).join(','),...rows.map((row:Record<string,unknown>)=>fields.map((f:any)=>csvCell(row[f.key])).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=`${(panel.title||'panel').replace(/[^a-z0-9_-]+/gi,'_')}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),0)};
+ return <div className="db-data">{guidance[panel.kind]&&<p className="db-hint">{guidance[panel.kind]}</p>}<details><summary>Inspect data for {panel.title||'panel'}</summary><p>{rows.length} returned rows · {result.row_count} source rows read{result.warnings?.length?` · ${result.warnings.join(' ')}`:''}</p>{(metadata?.source_doctype||metadata?.fetched_at||metadata?.query_engine||metadata?.complete!==undefined||!!metadata?.filters)&&<p>Source: {metadata?.source_doctype||'Not specified'}{metadata?.fetched_at?` · Fetched: ${new Date(metadata?.fetched_at).toLocaleString()}`:''}{metadata?.query_engine?` · Query: ${metadata?.query_engine}`:''}{metadata?.complete!==undefined?` · ${metadata?.complete?'Complete':'Incomplete'}`:''}{metadata?.filters?` · Applied filters: ${display(metadata?.filters)}`:''}</p>}{metadata?.metric&&<div className="db-hint"><strong>{metadata.metric.title} · v{metadata.metric.version}</strong><p>{metadata.metric.definition}</p><p>Unit: {metadata.metric.unit} · Grain: {metadata.metric.grain} · Date basis: {metadata.metric.date_basis}</p><p>{metadata.metric.scope}. {metadata.metric.qualification}.</p></div>}<button type="button" onClick={download}>Download CSV</button><div className="db-table-wrap" tabIndex={0} role="region" aria-label={`Data table for ${panel.title||'panel'}`}><table><caption>Returned data for {panel.title||'panel'}</caption><thead><tr>{fields.map((f:any)=><th scope="col" key={f.key}>{f.label||f.key}</th>)}</tr></thead><tbody>{rows.map((row:Record<string,unknown>,i:number)=><tr key={i}>{fields.map((f:any)=><td key={f.key}>{display(row[f.key])}</td>)}</tr>)}</tbody></table></div>{!rows.length&&<p>No rows returned.</p>}</details></div>;
+}

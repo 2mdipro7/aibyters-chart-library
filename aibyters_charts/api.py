@@ -25,7 +25,7 @@ def _fail(message):
 
 def _system_user():
     user = frappe.session.user
-    if user == "Guest" or frappe.db.get_value("User", user, "user_type") != "System User":
+    if user == "Guest" or frappe.db.get_value("User", user, "user_type") != "System User" or not frappe.db.get_value("User", user, "enabled"):
         frappe.throw(_("System User access required"), frappe.PermissionError)
 
 
@@ -79,7 +79,12 @@ def _fields(doctype):
         frappe.throw(_("Source is not readable"), frappe.PermissionError)
     fields = {"name": {"fieldname": "name", "label": _("ID"), "fieldtype": "Data"}}
     for field in meta.fields:
-        if field.fieldname and field.fieldtype in ALLOWED and not (field.permlevel or 0) and not getattr(field, "hidden", 0) and not getattr(field, "is_virtual", 0):
+        # Exclude masked fields even for native unmask-authorized users. Native
+        # result masking does not reliably protect aliased aggregates/groups or
+        # prevent inference through filters. This shared allowlist protects all
+        # discovery, bindings, filters and database aggregate terms on each run.
+        # v15 has no mask flag; getattr preserves its existing behavior.
+        if field.fieldname and field.fieldtype in ALLOWED and not (field.permlevel or 0) and not getattr(field, "hidden", 0) and not getattr(field, "is_virtual", 0) and not getattr(field, "mask", 0):
             fields[field.fieldname] = {"fieldname": field.fieldname, "label": field.label or field.fieldname, "fieldtype": field.fieldtype}
     return fields
 

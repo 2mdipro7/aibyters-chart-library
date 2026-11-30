@@ -2,7 +2,9 @@
 
 This repository contains the chart library, a Vite playground, portable integration APIs and, on this branch, the Frappe Chart Studio app. Host-product deployment, a hosted rendering service and an AI model provider are separate integration steps. No provider key is needed for the included examples.
 
-The README shows five example dashboards, Chart Studio and a custom dashboard running inside Frappe v16. Executive, Operations, Research, Risk and Quality examples share React components and styles with the playground. Dashboard Builder uses the same native chart renderer with operator-selected DocTypes, fields, filters and summaries. It saves configuration and queries current permission-filtered records on load/refresh. Both Chart Studio and Dashboard Builder use 25 Free kinds and 44 additional Premium kinds. Read the [dashboard guide](FRAPPE_DASHBOARDS.md) for the API contract and limits.
+The README shows five example dashboards, Chart Studio and a custom dashboard running inside Frappe v16. Executive, Operations, Research, Risk and Quality examples share React components and styles with the playground. Dashboard Builder uses the same chart renderer with operator-selected DocTypes, fields, filters and summaries. It saves configuration and queries current permission-filtered records on load/refresh. Both Chart Studio and Dashboard Builder use 28 Free kinds and 41 additional Premium kinds. Read the [dashboard guide](FRAPPE_DASHBOARDS.md) for the API contract and limits.
+
+The enterprise changes add explicit viewer/editor sharing, revision metadata, mapped company/branch/date context, accessible returned-data tables/CSV and permission-preserving database aggregation. Masked fields are excluded even for administrators. Current implementation and unresolved release gates are tracked in [enterprise evidence](ENTERPRISE_IMPLEMENTATION.md); operational and vulnerability reporting policies are in [SUPPORT.md](../SUPPORT.md) and [SECURITY.md](../SECURITY.md).
 
 ## First run
 
@@ -163,3 +165,7 @@ node scripts/benchmark-native-layout.mjs
 ```
 
 Rebuild affected packages/playground before browser checks. Keep generated reports, downloads, profiles and private source data out of commits. Package publication, deployment, host credentials and tenant access remain separate integration work.
+
+The Frappe branch now includes an optional private report service in `apps/report-worker`. Follow [Frappe export deployment](FRAPPE_EXPORTS.md) for its dedicated queue, server-only credentials, storage retention and current-data download checks. The packaged renderer and Frappe app must come from the same revision. Configuration discovery does not certify runtime health; qualify an actual report on the target host. See [enterprise implementation evidence](ENTERPRISE_IMPLEMENTATION.md) for tested Windows/Frappe16 and scoped Credit Union/Frappe15 results and the unresolved Linux sandbox qualification.
+
+Run the native Bench suite and browser fixtures sequentially on a shared test site: the native suite deliberately changes metadata caches. Inspect every test-category summary as well as the command exit code. Frappe can run legacy and new test categories separately. The CI workflow checks for any failed category. Worker protocol/lifecycle tests use Node's built-in test runner; full rendering additionally needs the pinned browser and document dependencies.

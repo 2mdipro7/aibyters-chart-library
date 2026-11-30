@@ -1,0 +1,9 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {auth,validate} from '../validation.mjs';
+const panel={id:'p1',title:'Orders',description:'',kind:'bar',source_doctype:'Order',encodings:{x:'name',y:'amount'},width:12,height:400,query:{mode:'records',filters:[],group_by:[],measures:[]},options:{color:'#123456',legend:false,decimals:0,prefix:'',suffix:''},presentation:{}};
+const result={spec:{kind:'bar',title:'Orders',encodings:panel.encodings},frame:{fields:[{key:'name',label:'Name',type:'string'},{key:'amount',label:'Amount',type:'number'}],rows:[{name:'Alpha',amount:4}]},warnings:[],plan:'public',row_count:1,metadata:{source_doctype:'Order',filters:[],context:{},fetched_at:'2026-01-01T00:00:00Z',query_engine:'records',complete:true}};
+const input={format:'xlsx',snapshot:{snapshot_version:1,name:'Example',modified:'2026-01-01',config:{version:1,title:'Example',description:'',theme:'light',panels:[panel]},context:{},results:[{id:'p1',result}],started_at:'2026-01-01T00:00:00Z',completed_at:'2026-01-01T00:01:00Z',consistency:'bounded_observation_interval',stored:false,snapshot_id:'sha256:'+'a'.repeat(64)}};
+test('accepts complete bounded snapshot',()=>assert.equal(validate(input),true));
+test('requires bearer credential',()=>{assert.equal(auth('Bearer '+ 'a'.repeat(32),'a'.repeat(32)),true);assert.equal(auth('Bearer wrong','a'.repeat(32)),false);});
+test('rejects malformed or partial inputs',()=>{for(const mutate of [x=>x.format='html',x=>x.snapshot.script='x',x=>x.snapshot.results[0].result.warnings.push('truncated'),x=>x.snapshot.results[0].result.spec.kind='line',x=>x.snapshot.results[0].result.metadata.complete=false,x=>x.snapshot.results[0].id='wrong',x=>x.snapshot.results[0].result.frame.rows=Array(1001).fill({name:'x',amount:1})]){const x=structuredClone(input);mutate(x);assert.equal(validate(x),false);}});

@@ -120,9 +120,9 @@ class TestAIBytersDashboard(FrappeTestCase):
         frappe.set_user("Administrator")
         config = metadata_config()
         panel = config["panels"][0]
-        panel["kind"] = "violin"
+        panel["kind"] = "volcano"
         panel["query"]["group_by"] = [{"field": "name", "interval": "none"}]
-        panel["encodings"] = {"group": "group_0", "value": "measure_0"}
+        panel["encodings"] = {"id": "group_0", "effect": "measure_0", "significance": "measure_0"}
         with patch.object(api, "_plan", return_value=("premium", "test")):
             premium = dash.save_dashboard(config)
             self.assertIn("result", dash.run_dashboard(premium["name"])["results"][0])

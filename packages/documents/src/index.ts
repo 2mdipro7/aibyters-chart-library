@@ -23,6 +23,7 @@ export async function exportChartDocument(options: ChartDocumentOptions): Promis
   for (const key of ["subtitle", "company"] as const) if (options[key] !== undefined && typeof options[key] !== "string") throw new Error(`${key} must be text`);
   if (options.company && options.company.length > 200) throw new Error("Company names must be at most 200 characters");
   if (options.includeData !== undefined && typeof options.includeData !== "boolean") throw new Error("includeData must be a boolean");
+  if (options.pagination !== undefined && !["exhibit", "flow"].includes(options.pagination)) throw new Error("Unsupported pagination");
   const dataRowLimit = options.dataRowLimit ?? (options.format === "xlsx" ? Number.MAX_SAFE_INTEGER : 100);
   if (!Number.isSafeInteger(dataRowLimit) || dataRowLimit < 1) throw new Error("dataRowLimit must be a positive safe integer");
   const theme = resolveTheme(options.theme);

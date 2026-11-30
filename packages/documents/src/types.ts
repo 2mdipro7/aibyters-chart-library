@@ -32,6 +32,8 @@ export interface ChartDocumentOptions {
   filename?: string;
   charts: DocumentChart[];
   theme?: DocumentTheme;
+  /** Flow compact exhibits onto available pages in DOCX/PDF; default is one exhibit per page. */
+  pagination?: "exhibit" | "flow";
   /** Include source-data appendices. Default false in editorial formats; true in XLSX. */
   includeData?: boolean;
   /** Maximum source rows per chart appendix. Default 100; an omission note always states the limit. */

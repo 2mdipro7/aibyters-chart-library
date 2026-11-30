@@ -3,6 +3,7 @@ import copy
 import datetime
 import json
 import unittest
+from contextlib import nullcontext
 from unittest.mock import patch
 
 from test_validation import frappe, ValidationError
@@ -33,7 +34,20 @@ class DashboardTests(unittest.TestCase):
             self.addCleanup(item.stop)
 
     def execute(self, p, rows):
-        with patch.object(frappe, "get_list", return_value=rows, create=True) as query:
+        if p["query"]["mode"] == "aggregate":
+            # This suite checks the panel contract with a reference reducer.
+            # Native permission/grouping behavior is covered by Bench tests.
+            def reference(panel, filters, limit, output):
+                result = dash._aggregate(rows, panel["query"], FIELDS)
+                if len(result) > limit:
+                    dash._fail("Aggregate output exceeds the chart row limit; refine filters or groups")
+                return result, len(rows)
+            with patch.object(dash.query_engine, "aggregate", side_effect=reference) as query:
+                result = dash.preview_panel(json.dumps(p))
+            self.assertEqual(query.call_count, 1)
+            return result, {"engine": "database"}
+        with patch.object(frappe, "get_list", return_value=rows, create=True) as query, \
+             patch.object(dash.query_engine, "bounded_query", return_value=nullcontext()):
             result = dash.preview_panel(json.dumps(p))
         self.assertEqual(query.call_args.kwargs["order_by"], "name asc")
         self.assertNotIn("ignore_permissions", query.call_args.kwargs)
@@ -90,7 +104,7 @@ class DashboardTests(unittest.TestCase):
 
     def test_grouped_sum_count_avg_and_nulls_exact(self):
         result, query = self.execute(panel(), [{"group": "b", "amount": 4}, {"group": "a", "amount": 0.1}, {"group": "a", "amount": 0.2}, {"group": "a", "amount": None}, {"group": None, "amount": None}])
-        self.assertEqual(query["limit_page_length"], 5001)
+        self.assertEqual(query["engine"], "database")
         self.assertEqual(result["row_count"], 5)
         self.assertNotIn("presentation", result["spec"])
         self.assertEqual(result["frame"]["rows"], [
@@ -118,11 +132,11 @@ class DashboardTests(unittest.TestCase):
             self.assertEqual([r["group_0"] for r in result["frame"]["rows"]], [None] + expected)
             self.assertEqual(sum(r["measure_0"] for r in result["frame"]["rows"]), 7)
 
-    def test_more_than_5000_fails_no_partial_totals(self):
-        with self.assertRaisesRegex(ValidationError, "5000.*refine"):
-            self.execute(panel(), [{"group": "a", "amount": 1}] * 5001)
-        result, _ = self.execute(panel(), [{"group": "a", "amount": 1}] * 5000)
-        self.assertEqual(result["frame"]["rows"][0]["measure_0"], 5000)
+    def test_complete_database_summary_can_cover_more_than_5000(self):
+        result, _ = self.execute(panel(), [{"group": "a", "amount": 1}] * 5001)
+        self.assertEqual(result["frame"]["rows"][0]["measure_0"], 5001)
+        self.assertTrue(result["metadata"]["complete"])
+        self.assertEqual(result["metadata"]["query_engine"], "database")
 
     def test_aggregate_rows_and_response_fail_instead_of_truncating(self):
         p = panel()

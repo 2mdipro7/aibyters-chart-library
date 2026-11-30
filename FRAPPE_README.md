@@ -2,6 +2,8 @@
 
 This branch packages the chart library as a Frappe Desk app with Chart Studio, a no-code Dashboard Builder and five complete dashboard examples. Open **AI Byters Charts → Dashboard Builder**, or `/app/aibyters-dashboard-builder`, to select readable DocTypes, map fields, filter and summarize records, and save a custom layout. Chart Studio remains available at `/app/aibyters-charts` for individual charts. No ERPNext dependency and no AI-provider key are required.
 
+Use **Start a workflow** for an automatically mapped task-operations draft, or membership/KYC when compatible Credit Union fields are available. These workflows expose versioned operational count definitions and current authorized values. Review the draft and save when ready; financial-statement metrics are separate qualification work.
+
 ![AI Byters Chart Studio running inside Frappe Desk with a saved regional revenue chart](docs/images/frappe-desk-chart.png)
 
 Actual Frappe v16 test-site screenshot using example records. The [dashboard gallery](README.md#dashboard-examples) also shows Executive, Operations, Research, Risk and Quality dashboards running inside Desk.
@@ -26,9 +28,9 @@ For an existing installation, pull this branch in the app checkout, then run `be
 
 ## Free and Premium
 
-Free includes **25 kinds**: metric, delta, target, progress, sparkline, line, area, stacked area, bar, column, ranked bar, lollipop, pie, donut, scatter, bubble, combo, funnel, gauge, treemap, heatmap, histogram, risk matrix, waterfall and table.
+Free includes **28 kinds**: metric, delta, target, progress, sparkline, line, area, stacked area, bar, column, ranked bar, lollipop, pie, donut, scatter, bubble, combo, funnel, gauge, treemap, heatmap, histogram, risk matrix, waterfall, table, box plot, violin and control chart.
 
-The remaining **44 kinds** are Premium, including violin, volcano, box plot, control chart, Sankey, maps, workflows and governance visuals. The gallery gets availability from the server and marks unavailable kinds. Both save and execution enforce the entitlement, including direct document saves. `aibyters_charts/license.py` is the source of truth for Free membership; the UI derives its counts from the catalog.
+The remaining **41 kinds** are Premium, including volcano, Sankey, maps, workflows and governance visuals. The gallery gets availability from the server and marks unavailable kinds. Both save and execution enforce the entitlement, including direct document saves. `aibyters_charts/license.py` is the source of truth for Free membership; the UI derives its counts from the catalog.
 
 Pricing, payments and Frappe Cloud subscription provisioning are **not configured**. This release provides the product tiers and an entitlement adapter, not a billing service. Invalid, missing, wrong-site or expired entitlements return the app to Free without deleting saved charts.
 
@@ -36,10 +38,11 @@ All code retains its MIT license. The offering sells managed integration, update
 
 ## Install on Bench
 
-Target: **Frappe v16**, with the Python and Node versions required by that Frappe release. The app uses Python 3.14+ and ships a prebuilt, self-contained renderer. No pnpm installation is needed for site use. Windows developers should run Bench in Linux/WSL or containers.
+Package range: **Frappe 15.109+ and v16**, with the Python and Node versions required by that Frappe release. The app declares Python 3.10+ and ships a prebuilt renderer. Verification covers Frappe 16.61.0 and a narrower Frappe 15.109.0 Credit Union integration; other minors, Python versions and PostgreSQL are not yet qualified. See the [implementation evidence](docs/ENTERPRISE_IMPLEMENTATION.md). No pnpm installation is needed for site use. Windows developers should run Bench in Linux/WSL or containers.
 
 ```sh
 bench get-app --branch frappe-marketplace https://github.com/2mdipro7/aibyters-chart-library.git
+bench --site your-site clear-cache
 bench --site your-site install-app aibyters_charts
 bench build --apps aibyters_charts
 bench --site your-site migrate
@@ -54,9 +57,11 @@ Use `bench start` instead of `bench restart` in a development bench. Installing 
 2. Open Chart Studio and select a Free chart (or an available Premium chart).
 3. Choose a DocType you can read and map its fields to the displayed chart roles. Multi-select roles accept more than one field.
 4. Preview. Refine filters when a chart expects one record or the response is truncated.
-5. Save. Ordinary Desk users see their own saved configurations; System Managers can manage all. Every execution rechecks source permissions. Frappe administrators can explicitly share configuration documents through the framework; execution and editing through this app still require the chart owner or a System Manager.
+5. Save. Chart Studio execution remains owner/System Manager controlled. In Dashboard Builder, owners and System Managers can use **Manage access & revisions** to grant an enabled System User View or Edit access. Editors cannot change ownership or sharing. Native dashboard DocShare grants are blocked. Every execution rechecks source permissions; sharing never grants source-record access.
 
-Chart Studio reads raw records. Dashboard Builder also supports count, sum, average, minimum and maximum, with up to two groups and four measures per panel. Summaries fail when more than 5,000 readable records match, so incomplete totals are never displayed. Individual-record outputs are capped at 1,000 rows, with lower limits for some charts and explicit truncation warnings. Results are bounded to 64 KiB per panel. Numeric roles require numeric fields. Password, hidden and higher-permission-level fields are excluded even for administrators. SQL, Script Reports and joins are not supported. Maps may fetch external geography or tiles; configure network access and attribution accordingly.
+Chart Studio reads raw records. Dashboard Builder also supports count, sum, average, minimum and maximum, with up to two groups and four measures per panel. Summaries run in the database with native row-permission predicates and a ten-second statement deadline. The complete grouped output must fit the chart row limit and 64 KiB; oversized summaries fail. There is no 5,000-input-row cutoff. Individual-record outputs are capped at 1,000 rows, with lower chart-specific limits and truncation warnings. Numeric roles require numeric fields. Password, masked, hidden, virtual and higher-permission-level fields are excluded even for administrators. SQL, Script Reports and joins are not supported. Maps may fetch external geography or tiles; configure network access and attribution accordingly.
+
+Dashboard filters apply company, branch and date values through explicit field mappings on each panel. Missing mappings produce an error. Viewers can change runtime filters without changing saved defaults. Expand **Inspect data** to inspect returned rows or download a CSV; it contains only the bounded result already returned to you. See the [dashboard guide](docs/FRAPPE_DASHBOARDS.md) for the API and limits.
 
 ## Premium activation
 
@@ -90,7 +95,9 @@ Use Frappe session authentication/CSRF or a scoped API user. Methods are under `
 
 `fields` is an array of field names; `encodings` maps catalog roles to those names. `filters` is an array of `{field, operator, value}` objects. No caller-supplied SQL, JS callbacks or entitlement flags are accepted. The existing library's browser/React APIs remain available to host products. These Frappe methods do not install the separate document-rendering HTTP service.
 
-Dashboard methods live under `aibyters_charts.dashboard_api`: `list_dashboards`, `get_dashboard`, `save_dashboard`, `delete_dashboard`, `preview_panel` and `run_dashboard`. Updates and deletes require the latest modification timestamp. See the [dashboard API contract](docs/FRAPPE_DASHBOARDS.md#developer-api).
+Dashboard methods live under `aibyters_charts.dashboard_api`: `list_dashboards`, `get_dashboard`, `save_dashboard`, `delete_dashboard`, `preview_panel`, `run_dashboard` and progressive `run_panel`. Updates, deletes and individual saved-panel runs require the latest modification timestamp. Start agent integrations with `agent_api.capabilities`; validated drafts and complete result snapshots are covered in the [agent contract](docs/FRAPPE_AGENT_CONTRACT.md).
+
+Saved dashboards can also produce Word, PDF, Excel and PowerPoint reports through the optional [private export service](docs/FRAPPE_EXPORTS.md). It adds a dedicated queue and short-lived artifact storage; basic dashboards work without it. Every download repeats current source and access checks. Follow the deployment qualification notes before enabling this on a production site.
 
 ## Development and checks
 

@@ -53,7 +53,7 @@ export async function writePdf(options: PreparedDocument): Promise<Uint8Array> {
     y -= 8;
   }
   for (const [index, chart] of options.charts.entries()) {
-    newPage();
+    if (index === 0 || options.pagination !== "flow") newPage();
     if (index === 0) {
       paragraph(options.title, 22, "ink", bold);
       if (options.subtitle) paragraph(options.subtitle, 12, "muted");
@@ -61,7 +61,10 @@ export async function writePdf(options: PreparedDocument): Promise<Uint8Array> {
     const image = await doc.embedPng(chart.png);
     const size = fitImage(image.width, image.height, bodyWidth, 330);
     const headingHeight = wrap(chart.title, 17, bold).length * 23 + (chart.section ? 20 : 0);
-    if (y - headingHeight - size.height < 130) newPage();
+    const notesHeight = (chart.caption ? wrap(chart.caption, 11).length * 14.85 + 8 : 0)
+      + (chart.insight ? wrap(`Implication: ${chart.insight}`, 11).length * 14.85 + 8 : 0)
+      + (chart.source ? wrap(`Source: ${chart.source}`, 9).length * 12.15 + 8 : 0);
+    if (y - headingHeight - size.height - Math.min(notesHeight, 180) < 76) newPage();
     if (chart.section) paragraph(chart.section, 9, "accent", bold);
     paragraph(chart.title, 17, "ink", bold);
     page.drawImage(image, { x: margin + (bodyWidth - size.width) / 2, y: y - size.height, width: size.width, height: size.height });

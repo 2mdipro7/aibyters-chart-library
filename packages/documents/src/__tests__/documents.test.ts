@@ -7,6 +7,17 @@ const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="160"><r
 const options = { title: "Report", charts: [{ title: "Revenue", svg, frame: { fields: [{ key: "name", label: "Name", type: "string" as const }, { key: "value", label: "Value", type: "number" as const }], rows: [{ name: "A & B", value: 42 }] } }] };
 
 describe("document exports", () => {
+  it("flows compact exhibits together while retaining explicit exhibit pagination", async () => {
+    const charts = [options.charts[0], {...options.charts[0], title: "Quality"}];
+    const flow = await PDFDocument.load((await exportChartDocument({...options,charts,format:"pdf",pagination:"flow"})).bytes);
+    const separate = await PDFDocument.load((await exportChartDocument({...options,charts,format:"pdf"})).bytes);
+    expect(flow.getPageCount()).toBe(1);expect(separate.getPageCount()).toBe(2);
+    const many = await PDFDocument.load((await exportChartDocument({...options,charts:[...charts,...charts],format:"pdf",pagination:"flow"})).bytes);
+    expect(many.getPageCount()).toBe(2);
+    const word = await JSZip.loadAsync((await exportChartDocument({...options,charts,format:"docx",pagination:"flow"})).bytes);
+    const xml = await word.file("word/document.xml")!.async("string");
+    expect(xml).toContain("Quality");expect(xml).not.toContain("<w:pageBreakBefore/>");
+  });
   it("creates a DOCX with a chart image and escaped source data", async () => {
     const result = await exportChartDocument({ ...options, format: "docx", includeData: true });
     const zip = await JSZip.loadAsync(result.bytes);

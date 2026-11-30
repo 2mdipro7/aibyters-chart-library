@@ -1,0 +1,18 @@
+services:
+  report-worker:
+    build:
+      context: ../..
+      dockerfile: apps/report-worker/Dockerfile
+    environment:
+      AIBYTERS_REPORT_TOKEN: ${AIBYTERS_REPORT_TOKEN:?set a random token of at least 32 characters}
+      AIBYTERS_REPORT_BIND: 0.0.0.0
+    networks: [reports]
+    init: true
+    mem_limit: 1g
+    cpus: 2.0
+    pids_limit: 128
+    # No published host port. Attach Frappe to this private network.
+    restart: unless-stopped
+networks:
+  reports:
+    internal: true

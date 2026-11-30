@@ -7,6 +7,7 @@ import re
 
 import frappe
 from . import api
+from . import query_engine
 
 DOCTYPE = "AI Byters Dashboard"
 MAX_SOURCE_ROWS = 5000
@@ -109,7 +110,7 @@ def _encodings(encodings, entry, fields):
 
 
 def _validate_panel(value):
-    panel = dict(_object(value, ("id", "title", "kind", "source_doctype", "encodings", "width", "height", "query"), ("description", "options", "presentation")))
+    panel = dict(_object(value, ("id", "title", "kind", "source_doctype", "encodings", "width", "height", "query"), ("description", "options", "presentation", "context_fields", "metric")))
     if not isinstance(panel["id"], str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", panel["id"]):
         _fail("Invalid panel ID")
     panel["title"] = _text(panel["title"], 140, True)
@@ -120,6 +121,14 @@ def _validate_panel(value):
     _integer(panel["height"], 180, 600)
     entry = api._entry(panel["kind"])
     allowed = api._fields(panel["source_doctype"])
+    if "context_fields" in panel:
+        bindings = _object(panel["context_fields"], (), ("company", "branch", "date"))
+        for key, field in bindings.items():
+            if not isinstance(field, str) or field not in allowed:
+                _fail("Context must bind to readable source fields")
+            expected = api.DATE if key == "date" else api.TEXT
+            if allowed[field]["fieldtype"] not in expected:
+                _fail("Context field has an incompatible type")
     query = _object(panel["query"], ("mode", "filters", "group_by", "measures"))
     if not isinstance(query["mode"], str) or query["mode"] not in {"records", "aggregate"}:
         _fail("Invalid query mode")
@@ -172,16 +181,21 @@ def _validate_panel(value):
     _text(options["suffix"], 12)
     panel["options"] = options
     panel["presentation"] = _presentation(panel["kind"], panel.get("presentation", {}))
+    if "metric" in panel:
+        from .metric_registry import validate_panel
+        validate_panel(panel)
     return panel, entry, output, source_fields, normalized
 
 
 def validate_config(config):
-    config = dict(_object(api._parsed(config, dict), ("version", "title", "panels"), ("description", "theme")))
+    config = dict(_object(api._parsed(config, dict), ("version", "title", "panels"), ("description", "theme", "context")))
     if type(config["version"]) is not int or config["version"] != 1:
         _fail("Unsupported dashboard version")
     config["title"] = _text(config["title"], 140, True)
     config["description"] = _text(config.get("description", ""), 500)
     config["theme"] = config.get("theme", "dark")
+    if "context" in config:
+        config["context"] = validate_context(config["context"])
     if not isinstance(config["theme"], str) or config["theme"] not in {"dark", "light"}:
         _fail("Invalid dashboard theme")
     if not isinstance(config["panels"], list) or not 1 <= len(config["panels"]) <= 12:
@@ -250,20 +264,60 @@ def _size(value):
         _fail("Source result cannot be represented safely")
 
 
-def _execute_panel(value):
+def validate_context(value=None):
+    context = _object(api._parsed(value if value is not None else {}, dict), (), ("company", "branch", "from_date", "to_date"))
+    result = {}
+    for key, item in context.items():
+        item = _text(item, 140).strip()
+        if not item:
+            continue
+        if key.endswith("date"):
+            try:
+                if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", item):
+                    raise ValueError()
+                date = datetime.date.fromisoformat(item)
+                if not 1900 <= date.year <= 9998:
+                    raise ValueError()
+            except ValueError:
+                _fail("Context dates must be valid YYYY-MM-DD dates from 1900 to 9998")
+        result[key] = item
+    if result.get("from_date", "") > result.get("to_date", "9999-12-31"):
+        _fail("The start date must be on or before the end date")
+    return result
+
+
+def _context_filters(panel, context, filters):
+    bindings = panel.get("context_fields", {})
+    allowed = api._fields(panel["source_doctype"])
+    result = list(filters)
+    for key, value in context.items():
+        binding = "date" if key.endswith("date") else key
+        field = bindings.get(binding)
+        if not field:
+            _fail("Map the " + binding + " context field for this panel before applying global filters")
+        if key == "from_date":
+            result.append([field, ">=", value])
+        elif key == "to_date" and allowed[field]["fieldtype"] == "Datetime":
+            # Calendar end dates include the entire day, not just midnight.
+            result.append([field, "<", (datetime.date.fromisoformat(value) + datetime.timedelta(days=1)).isoformat()])
+        else:
+            result.append([field, "<=" if key == "to_date" else "=", value])
+    return result
+
+
+def _execute_panel(value, context=None):
     panel, entry, output, fields, filters = _validate_panel(value)
+    context = validate_context(context)
+    filters = _context_filters(panel, context, filters)
     aggregate = panel["query"]["mode"] == "aggregate"
     limit = 1 if entry["rows"] == "one" else min(api.MAX_ROWS, entry.get("maxRows") or api.MAX_ROWS)
-    records = frappe.get_list(panel["source_doctype"], fields=fields, filters=filters, order_by="name asc", limit_page_length=(MAX_SOURCE_ROWS if aggregate else limit) + 1)
-    row_count = len(records)
     warnings = []
     if aggregate:
-        if row_count > MAX_SOURCE_ROWS:
-            _fail("More than 5000 source rows match; refine filters before aggregating")
-        rows = _aggregate(records, panel["query"], api._fields(panel["source_doctype"]))
-        if len(rows) > limit:
-            _fail("Aggregate output exceeds the chart row limit; refine filters or groups")
+        rows, row_count = query_engine.aggregate(panel, filters, limit, output)
     else:
+        with query_engine.bounded_query():
+            records = frappe.get_list(panel["source_doctype"], fields=fields, filters=filters, order_by="name asc", limit_page_length=limit + 1)
+        row_count = len(records)
         if len(records) > limit:
             warnings.append("Results truncated to %s rows; refine filters for the full dataset." % limit)
         rows = [{f: api._value(row.get(f), output[f]["fieldtype"]) for f in fields} for row in records[:limit]]
@@ -272,10 +326,17 @@ def _execute_panel(value):
     result = {"spec": {"kind": panel["kind"], "title": panel["title"], "encodings": panel["encodings"]}, "frame": {"fields": [{"key": f, "label": item["label"], "type": api._type(item["fieldtype"])} for f, item in (output.items() if aggregate else ((f, output[f]) for f in fields))], "rows": rows}, "warnings": warnings, "plan": api._plan()[0], "row_count": row_count}
     if panel["presentation"]:
         result["spec"]["presentation"] = panel["presentation"]
+    result["metadata"] = {"source_doctype": panel["source_doctype"], "filters": filters,
+                          "context": context, "fetched_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                          "query_engine": "database" if aggregate else "records", "complete": not warnings}
+    if "metric" in panel:
+        from .metric_registry import definition
+        result["metadata"]["metric"] = definition(panel["metric"]["id"])
     if _size(result) > api.MAX_BYTES:
         if aggregate or entry["rows"] == "one":
             _fail("Result exceeds the 64 KiB response limit; refine filters")
         warnings.append("Results truncated to fit the 64 KiB response limit.")
+        result["metadata"]["complete"] = False
         low, high = 0, len(rows)
         while low < high:
             middle = (low + high + 1) // 2
@@ -293,7 +354,7 @@ def _execute_panel(value):
 def _access(doc, permission):
     from .dashboard_permissions import has_permission
     if has_permission(doc, permission) is False:
-        frappe.throw("Only the dashboard owner or a System Manager can access it", frappe.PermissionError)
+        frappe.throw("You do not have the required dashboard access", frappe.PermissionError)
     doc.check_permission(permission)
 
 
@@ -351,24 +412,77 @@ def delete_dashboard(name, modified):
 
 
 @frappe.whitelist(methods=["POST"])
-def preview_panel(panel):
+def preview_panel(panel, context=None):
     api._system_user()
-    return _execute_panel(api._parsed(panel, dict))
+    return _execute_panel(api._parsed(panel, dict), context)
+
+
+def _panel_failure(name, panel_id, code, message, *, invalidated=False):
+    return {"name": name, "id": panel_id, "status": "invalidated" if invalidated else "error",
+            "error": {"code": code, "message": message, "retryable": False}}
+
+
+@frappe.whitelist(methods=["POST"])
+def run_panel(name, panel_id, modified, context=None):
+    """One fresh, version-bound query for progressive client-side refresh.
+
+    No completed result is stored. Cancelling the client stops later requests;
+    a statement already executing is subject to the database deadline.
+    """
+    api._system_user()
+    name, panel_id = _name(name), _text(panel_id, 80, True)
+    try:
+        doc = frappe.get_doc(DOCTYPE, name)
+        _access(doc, "read")
+        if not isinstance(modified, str) or str(doc.modified) != modified:
+            return _panel_failure(name, panel_id, "dashboard_changed", "Dashboard changed; reload before refreshing.", invalidated=True)
+        config = api._parsed(doc.config_json, dict)
+        panel = next((p for p in config["panels"] if p["id"] == panel_id), None)
+        if panel is None:
+            return _panel_failure(name, panel_id, "panel_missing", "Panel is no longer available; reload the dashboard.", invalidated=True)
+        context = validate_context(config.get("context") if context is None else context)
+        result = _execute_panel(panel, context)
+        # Re-read persisted access/version before releasing this result. Sharing
+        # updates also advance modified, preventing mixed configurations/scopes.
+        api._system_user()
+        current = frappe.get_doc(DOCTYPE, name)
+        _access(current, "read")
+        if str(current.modified) != modified:
+            return _panel_failure(name, panel_id, "dashboard_changed", "Dashboard changed during refresh; reload it.", invalidated=True)
+        _validate_panel(panel)
+        return {"name": name, "modified": modified, "id": panel_id, "status": "complete",
+                "result": result, "fetched_at": result["metadata"]["fetched_at"]}
+    except frappe.PermissionError:
+        return _panel_failure(name, panel_id, "access_revoked", "Access is no longer available; check dashboard and source permissions.", invalidated=True)
+    except frappe.DoesNotExistError:
+        return _panel_failure(name, panel_id, "dashboard_missing", "Dashboard or source is no longer available.", invalidated=True)
+    except frappe.QueryTimeoutError:
+        return _panel_failure(name, panel_id, "query_timeout", "Query exceeded its execution deadline; narrow filters and retry.")
+    except DashboardValidationError as error:
+        return _panel_failure(name, panel_id, "panel_invalid", str(error))
+    except frappe.ValidationError:
+        return _panel_failure(name, panel_id, "panel_invalid", "Panel configuration or source result is invalid; preview the panel to refine it.")
+    except Exception:
+        # Never expose database messages, SQL, source rows or traceback locals.
+        return _panel_failure(name, panel_id, "execution_failed", "Panel could not be loaded; check its source and try again.")
 
 
 @frappe.whitelist()
-def run_dashboard(name):
+def run_dashboard(name, context=None):
     api._system_user()
     doc = frappe.get_doc(DOCTYPE, _name(name))
     _access(doc, "read")
     payload = _payload(doc)
+    context = validate_context(payload["config"].get("context") if context is None else context)
     results = []
     for panel in payload["config"]["panels"]:
         try:
-            results.append({"id": panel["id"], "result": _execute_panel(panel)})
+            results.append({"id": panel["id"], "result": _execute_panel(panel, context)})
         except Exception as error:
             if isinstance(error, frappe.PermissionError):
                 message = "Panel access is no longer available; check source permissions and chart entitlement."
+            elif isinstance(error, getattr(frappe, "QueryTimeoutError", ())):
+                message = "Summary query exceeded its execution deadline; narrow filters and retry."
             elif isinstance(error, DashboardValidationError):
                 message = str(error)
             elif isinstance(error, frappe.ValidationError):
@@ -376,4 +490,6 @@ def run_dashboard(name):
             else:
                 message = "Panel could not be loaded; check its source and try again."
             results.append({"id": panel["id"], "error": message})
+    # A share may be revoked while queries run. Re-read access at delivery.
+    _access(frappe.get_doc(DOCTYPE, _name(name)), "read")
     return {**payload, "results": results, "fetched_at": datetime.datetime.now(datetime.timezone.utc).isoformat()}

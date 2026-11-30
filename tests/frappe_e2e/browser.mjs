@@ -27,8 +27,8 @@ try{
  await wait(`document.querySelectorAll('.ab-kind').length===69`);report.checks.push('69-kind authenticated Desk gallery');
  if(!await evaluate(`document.querySelector('[data-plan]').textContent==='Free plan'`))throw Error('Expected Free plan');
  report.checks.push('Default Free plan');
- if(!await evaluate(`[...document.querySelectorAll('.ab-tier')].filter(e=>e.textContent==='Free').length===25 && document.querySelector('[data-tier-summary]').textContent.includes('44')`))throw Error('Expanded Free catalog mismatch');
- report.checks.push('25 Free chart types and 44 Premium types shown from server catalog');
+ if(!await evaluate(`[...document.querySelectorAll('.ab-tier')].filter(e=>e.textContent==='Free').length===28 && document.querySelector('[data-tier-summary]').textContent.includes('41')`))throw Error('Expanded Free catalog mismatch');
+ report.checks.push('28 Free chart types and 41 Premium types shown from server catalog');
  await evaluate(`(()=>{const w=frappe.pages['aibyters-charts']; window.abtest=Object.values(frappe.pages).find(p=>p.aibyters_studio)?.aibyters_studio;return true;})()`);
  // Page wrappers are DOM nodes stored by Frappe's pageview. Find the live wrapper rather than guessing its registry shape.
  await evaluate(`window.abtest=[...document.querySelectorAll('.page-container')].map(e=>e.aibyters_studio).find(Boolean);true`);
@@ -47,7 +47,7 @@ try{
  const overflow=await evaluate(`document.documentElement.scrollWidth>innerWidth+2||[...document.querySelectorAll('.ab-studio,.ab-preview')].some(e=>e.scrollWidth>e.clientWidth+2)`);if(overflow)throw Error('Mobile overflow');report.checks.push('Mobile has no horizontal overflow');
  await evaluate(`abtest.kind='histogram';abtest.drawCatalog();abtest.drawEncodings();document.querySelector('[data-role=value]').value='amount';abtest.perform('preview')`);
  await wait(`abtest.result?.spec.kind==='histogram' && document.querySelectorAll('.ab-preview .recharts-bar-rectangle').length>0`);report.checks.push('Newly Free histogram renders source records without Premium');
- await evaluate(`abtest.kind='violin';abtest.drawEncodings();abtest.drawCatalog();true`);if(!await evaluate(`abtest.q('[data-preview]').disabled`))throw Error('Premium UI unlocked');report.checks.push('Premium UI remains locked');
+ await evaluate(`abtest.kind='volcano';abtest.drawEncodings();abtest.drawCatalog();true`);if(!await evaluate(`abtest.q('[data-preview]').disabled`))throw Error('Premium UI unlocked');report.checks.push('Premium UI remains locked');
  if(report.errors.length)throw Error('Browser runtime exceptions');report.passed=true;
 }finally{writeFileSync(join(output,'validation.json'),JSON.stringify(report,null,2));socket?.close();processHandle?.kill();}
 console.log(JSON.stringify(report,null,2));

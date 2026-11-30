@@ -41,8 +41,8 @@ const artifact = await exportChartDocument({
 
 ## Composition and pagination
 
-- **Word:** A4 pages with consistent margins, native heading styles, page footers, aspect-preserving images and native narrative. Each chart starts a new page. Long prose continues in normal Word flow. Optional source-data appendices repeat table headers and split wide frames into six-column panels.
-- **PDF:** A4 pages with measured text wrapping, native captions and sources, page numbers and continuation pages. Heading and figure placement reserve narrative space; long prose is paginated instead of clipped. No title text is silently truncated.
+- **Word:** A4 pages with consistent margins, native heading styles, page footers, aspect-preserving images and native narrative. Each chart starts a new page by default. Set `pagination: 'flow'` to place compact exhibits in normal document flow. Long prose continues naturally. Optional source-data appendices repeat table headers and split wide frames into six-column panels.
+- **PDF:** A4 pages with measured text wrapping, native captions and sources, page numbers and continuation pages. `pagination: 'flow'` fits exhibits on available pages; the default `exhibit` gives each chart a new page. Heading and figure placement reserve narrative space; long prose is paginated instead of clipped. No title text is silently truncated.
 - **PowerPoint:** widescreen 16:9, one chart per primary slide, editable title and narrative shapes, optional source footer and complete speaker notes. Long narrative/source text continues on additional detail slides. Images preserve the PNG’s intrinsic aspect ratio. `section` is retained in speaker notes. The optional subtitle is editable on the first slide.
 - **Excel:** embedded chart pictures on chart sheets and typed source-data cells on separate data sheets. These remain ordinary editable spreadsheet values, not native chart series.
 

@@ -19,14 +19,16 @@ class TestAIBytersChart(FrappeTestCase):
         expected = frappe.db.get_value(source, "ToDo", measure)
         with patch.object(api, "_plan", return_value=("free", "missing")):
             catalog = api.get_catalog()
-            self.assertEqual(sum(row["available"] for row in catalog["kinds"]), 25)
+            self.assertEqual(sum(row["available"] for row in catalog["kinds"]), 28)
             gauge = api.preview_chart("gauge", source, [measure], filters, {"value": measure})
             self.assertEqual(gauge["frame"]["rows"], [{measure: expected}])
             saved = api.save_chart("Attachment limits", "histogram", source, [measure], filters, {"value": measure})
             result = api.run_chart(saved["name"])
             self.assertEqual(result["spec"]["kind"], "histogram")
             self.assertEqual(result["frame"]["rows"], [{measure: expected}])
-            self.assertRaises(frappe.PermissionError, api.preview_chart, "violin", source, [measure], filters, {"value": measure})
+            for kind in ("violin", "box_plot"):
+                distribution = api.preview_chart(kind, source, ["name", measure], filters, {"group": "name", "value": measure})
+                self.assertEqual(distribution["frame"]["rows"], [{"name": "ToDo", measure: expected}])
             self.assertRaises(frappe.PermissionError, api.save_chart, "Premium blocked", "volcano", source, [measure], filters, {"x": measure, "y": measure})
 
     def test_signed_premium_entitlement_and_revocation(self):
@@ -44,10 +46,10 @@ class TestAIBytersChart(FrappeTestCase):
             frappe.conf.aibyters_license_token = encode(payload) + "." + encode(key.sign(payload))
             self.assertEqual(api.get_catalog()["plan"], "premium")
             self.assertTrue(all(c["available"] for c in api.get_catalog()["kinds"]))
-            self.assertEqual(api._entry("violin")["kind"], "violin")
+            self.assertEqual(api._entry("volcano")["kind"], "volcano")
             frappe.conf.aibyters_license_token = None
             self.assertEqual(api.get_catalog()["plan"], "free")
-            self.assertRaises(frappe.PermissionError, api._entry, "violin")
+            self.assertRaises(frappe.PermissionError, api._entry, "volcano")
         finally:
             frappe.conf.update(previous)
 

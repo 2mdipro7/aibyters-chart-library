@@ -65,7 +65,7 @@ Open **AI Byters Charts → Dashboard Builder**. Start from a blank canvas or on
 
 ![No-code dashboard builder inside Frappe, with DocType selection, groups, measures and field mapping](docs/images/frappe-dashboard-builder.png)
 
-These captures use records stored in a disposable Frappe test site. Reopening or refreshing a saved dashboard queries current records and rechecks permissions. Summaries are capped at 5,000 matching records and refuse partial totals; individual-record charts have explicit truncation warnings. See the [operator guide](docs/FRAPPE_DASHBOARDS.md) for field recipes, limits and the dashboard API.
+These captures use records stored in a disposable Frappe test site. Reopening or refreshing a saved dashboard queries current records and rechecks permissions. Database summaries refuse incomplete grouped results; individual-record charts have explicit truncation warnings. Team sharing, mapped dashboard filters and accessible data tables are included. See the [operator guide](docs/FRAPPE_DASHBOARDS.md) for field recipes, limits and the dashboard API.
 
 Premium panels use the same field-binding workflow. This saved research dashboard reads 48 DocType measurements into volcano, violin, control and box plots:
 
@@ -183,10 +183,11 @@ Optional **ECharts GL, deck.gl, D3 and ELK** adapters support custom host integr
 
 ## Install in Frappe
 
-Chart Studio targets **Frappe v16** and ships its renderer with the app. It does not require ERPNext, pnpm or an AI-provider key for site use. Windows developers should run Bench in Linux, WSL or containers.
+Chart Studio declares **Frappe 15.109+ and v16** compatibility and ships its renderer with the app. Frappe 16.61.0 has the broadest test coverage; v15 integration qualification is in progress. It does not require ERPNext, pnpm or an AI-provider key for site use. Windows developers should run Bench in Linux, WSL or containers.
 
 ```sh
 bench get-app --branch frappe-marketplace https://github.com/2mdipro7/aibyters-chart-library.git
+bench --site your-site clear-cache
 bench --site your-site install-app aibyters_charts
 bench build --apps aibyters_charts
 bench --site your-site migrate
@@ -196,8 +197,8 @@ Restart a production Bench with `bench restart`, or run `bench start` for develo
 
 | Frappe app plan | Included chart kinds |
 | --- | --- |
-| Free · 25 kinds | Metric, delta, target, progress, sparkline, line, area, stacked area, bar, column, ranked bar, lollipop, pie, donut, scatter, bubble, combo, funnel, gauge, treemap, heatmap, histogram, risk matrix, waterfall and table |
-| Premium · 44 more kinds | Includes violin, volcano, box plot, control chart, maps, Sankeys, workflows and governance visuals |
+| Free · 28 kinds | Metric, delta, target, progress, sparkline, line, area, stacked area, bar, column, ranked bar, lollipop, pie, donut, scatter, bubble, combo, funnel, gauge, treemap, heatmap, histogram, risk matrix, waterfall, table, violin, box plot and control chart |
+| Premium · 41 more kinds | Includes volcano, maps, Sankeys, workflows and governance visuals |
 
 Free covers everyday reporting, distributions and risk assessment. Every dashboard example is open to either plan, so you can explore the advanced visuals before activating Premium for your own records.
 

@@ -43,12 +43,12 @@ class ValidationTests(unittest.TestCase):
     def test_expanded_free_catalog_and_retained_premium_gate(self):
         with patch.object(api, "_plan", return_value=("free", "missing")):
             catalog = api.get_catalog()
-            self.assertEqual(len(catalog["free_kinds"]), 25)
-            self.assertEqual(sum(item["available"] for item in catalog["kinds"]), 25)
-            self.assertEqual(sum(item["tier"] == "premium" for item in catalog["kinds"]), 44)
-            for kind in ("gauge", "heatmap", "histogram", "risk_matrix", "waterfall"):
+            self.assertEqual(len(catalog["free_kinds"]), 28)
+            self.assertEqual(sum(item["available"] for item in catalog["kinds"]), 28)
+            self.assertEqual(sum(item["tier"] == "premium" for item in catalog["kinds"]), 41)
+            for kind in ("gauge", "heatmap", "histogram", "risk_matrix", "waterfall", "box_plot", "violin", "control"):
                 self.assertEqual(api._entry(kind)["kind"], kind)
-            for kind in ("volcano", "violin", "control", "choropleth"):
+            for kind in ("volcano", "choropleth"):
                 with self.assertRaises(PermissionError):
                     api._entry(kind)
 

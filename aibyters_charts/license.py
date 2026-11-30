@@ -10,6 +10,7 @@ FREE_KINDS = (
     "delta", "target", "progress", "sparkline", "area", "stacked_area",
     "scatter", "bubble", "combo", "ranked_bar", "lollipop", "funnel",
     "gauge", "treemap", "heatmap", "histogram", "risk_matrix", "waterfall",
+    "box_plot", "violin", "control",
 )
 
 

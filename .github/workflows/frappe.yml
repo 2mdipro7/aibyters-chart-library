@@ -38,6 +38,8 @@ jobs:
           printf '[client]\nskip-ssl\n' > "$HOME/.my.cnf"
       - name: Offline policy tests
         run: python -m unittest discover -s tests/frappe_backend -v
+      - name: Report worker protocol and lifecycle tests
+        run: node --test apps/report-worker/test/*.test.mjs
       - name: Clean Bench install and permission tests
         run: |
           bench init --frappe-branch version-16 --skip-assets --skip-redis-config-generation /tmp/chart-bench
@@ -51,7 +53,10 @@ jobs:
           bench build
           bench --site charts.localhost migrate
           bench --site charts.localhost set-config allow_tests true
-          bench --site charts.localhost run-tests --app aibyters_charts
+          set -o pipefail
+          bench --site charts.localhost run-tests --app aibyters_charts 2>&1 | tee /tmp/aibyters-native-tests.log
+          # Frappe runs legacy/new categories separately; inspect every summary.
+          python -c "import pathlib,re; s=pathlib.Path('/tmp/aibyters-native-tests.log').read_text(); assert re.search(r'^Ran [0-9]+ tests',s,re.M) and not re.search(r'^FAILED\\b',s,re.M), 'A native test category failed or did not run'"
       - name: Browser smoke test on disposable site
         env:
           FRAPPE_TEST_URL: http://127.0.0.1:8008
@@ -74,6 +79,7 @@ jobs:
           node tests/frappe_e2e/dashboards.mjs
           node tests/frappe_e2e/builder.mjs
           node tests/frappe_e2e/builder-lifecycle.mjs
+          node tests/frappe_e2e/enterprise.mjs
           /tmp/chart-bench/env/bin/python tests/frappe_e2e/test-entitlement.py enable
           trap '/tmp/chart-bench/env/bin/python "$GITHUB_WORKSPACE/tests/frappe_e2e/test-entitlement.py" restore; kill "$SERVER_PID" || true' EXIT
           node tests/frappe_e2e/builder-premium.mjs

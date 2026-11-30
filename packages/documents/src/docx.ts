@@ -15,8 +15,9 @@ export async function writeDocx(options: PreparedDocument): Promise<Uint8Array> 
       blocks.push(new Paragraph({ text: options.title, heading: HeadingLevel.TITLE, keepNext: true, spacing: { after: 180 } }));
       if (options.subtitle) blocks.push(paragraph(options.subtitle));
     }
-    if (chart.section) blocks.push(paragraph(chart.section, { pageBreakBefore: index > 0, keepNext: true }));
-    blocks.push(new Paragraph({ text: chart.title, heading: HeadingLevel.HEADING_1, pageBreakBefore: index > 0 && !chart.section, keepNext: true, spacing: { before: 120, after: 120, line: 276 } }));
+    const breakBefore = index > 0 && options.pagination !== "flow";
+    if (chart.section) blocks.push(paragraph(chart.section, { pageBreakBefore: breakBefore, keepNext: true }));
+    blocks.push(new Paragraph({ text: chart.title, heading: HeadingLevel.HEADING_1, pageBreakBefore: breakBefore && !chart.section, keepNext: true, spacing: { before: index ? 240 : 120, after: 120, line: 276 } }));
     // A4, 0.75-inch margins. Reserve space for the report header, caption, insight and source.
     const size = fitImage(chart.width, chart.height, 640, 440);
     blocks.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 160 }, children: [new ImageRun({ type: "png", data: chart.png, transformation: { width: Math.round(size.width), height: Math.round(size.height) }, altText: { title: chart.title, name: chart.title, description: chart.caption ?? chart.title } })] }));

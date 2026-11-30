@@ -1,6 +1,8 @@
 # Frappe validation — 30 November 2026
 
-The branch was installed and exercised in an isolated Linux Bench container, using **Frappe 16.61.0**, Bench 5.31.1, Python 3.14.10, Node 24.22.2, MariaDB 10.11 and Redis 7. Chrome on Windows exercised the actual Desk app through the local server. No production site or customer records were used.
+This baseline record predates the enterprise implementation. For the current 28 Free / 41 Premium catalog, database aggregation, team access, mapped filters and Credit Union integration checks, see [enterprise implementation evidence](ENTERPRISE_IMPLEMENTATION.md). The historical results and scope below describe the earlier baseline only.
+
+The baseline branch was installed and exercised in an isolated Linux Bench container, using **Frappe 16.61.0**, Bench 5.31.1, Python 3.14.10, Node 24.22.2, MariaDB 10.11 and Redis 7. Chrome on Windows exercised the actual Desk app through the local server. No production site or customer records were used in that baseline validation.
 
 | Check | Observed result |
 |---|---|
@@ -30,6 +32,8 @@ The local pnpm wrapper attempted an automatic dependency reinstall and stopped b
 During the builder update, the initial unconstrained library test run timed out in three existing export/D3 tests while other work was running. A complete rerun with `--maxWorkers=2 --no-file-parallelism` passed all 212 tests with unchanged test timeouts. The builder screenshots were inspected in desktop and mobile layouts; the published revenue/risk, editor and research captures come from `visual/frappe-builder/`.
 
 ## Scope and release limits
+
+The enterprise work after this baseline has a separate [implementation and test record](ENTERPRISE_IMPLEMENTATION.md). It adds permission-aware database aggregation, explicit dashboard sharing, 28 Free kinds, progressive refresh, defined operational workflows and optional queued document exports. Read that record for the scoped Frappe15 credit-union integration; the earlier baseline below does not describe those later additions. Run native metadata-mutating tests and browser tests sequentially when they share a site.
 
 - Browser validation covers Free metrics/bar/histogram/risk/donut panels and Premium volcano/violin/control/box plots with persisted test-site records, plus five example dashboards. It does not certify every chart/data combination inside Frappe. Existing library tests cover additional chart contracts separately.
 - Dashboard Builder saves custom layouts, source bindings, filters, grouped summaries and supported appearance options. Summary queries refuse more than 5,000 matching rows; raw outputs warn when truncated. SQL/Script Reports, joins, formulas, shared editing, cross-panel filters and subscription checkout are outside this release.

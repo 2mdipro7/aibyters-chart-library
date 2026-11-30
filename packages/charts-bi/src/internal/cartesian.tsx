@@ -69,8 +69,10 @@ export function useCartesianLayout(
     const labels = data.map((d) => (opts.labelFormatter ? opts.labelFormatter(d?.[indexKey]) : d?.[indexKey]));
     const plotWidth = Math.max(0, (width || 600) - yAxisWidth - 16 - (opts.extraRight ?? 0));
     const plan = planCategoryTicks(labels, plotWidth, settings.fontSize);
+    const firstLabelWidth = Math.min(90, estimateTextWidth(String(labels[0] ?? ''), settings.fontSize));
+    const left = Math.max(0, Math.ceil(firstLabelWidth * (plan.angle === 0 ? 0.5 : Math.SQRT1_2) + 8 - yAxisWidth));
     return {
-      margin: { top: opts.dataLabels ? 18 : 8, right: 8 + (opts.extraRight ?? 0), bottom: 0, left: 0 },
+      margin: { top: opts.dataLabels ? 18 : 8, right: 8 + (opts.extraRight ?? 0), bottom: 0, left },
       yAxisWidth,
       xAxis: { ...plan, textAnchor: plan.angle === 0 ? "middle" : "end" },
       fontSize: settings.fontSize,
@@ -131,7 +133,12 @@ export function axisTick(fontSize: number) {
 export function makeCategoryTick(fontSize: number, angle: 0 | -45, maxWidth: number) {
   return function CategoryTick(props: any) {
     const { x, y, payload } = props;
-    const text = String(payload?.value ?? "");
+    // Recharts supplies the formatter to custom ticks; it does not apply it
+    // to payload.value for us. Measure/truncate the displayed label as well.
+    const value = typeof props.tickFormatter === "function"
+      ? props.tickFormatter(payload?.value, props.index)
+      : payload?.value;
+    const text = String(value ?? "");
     const fits = text.length * fontSize * 0.55 <= maxWidth;
     const shown = fits ? text : text.slice(0, Math.max(1, Math.floor(maxWidth / (fontSize * 0.55)) - 1)) + "…";
     return (

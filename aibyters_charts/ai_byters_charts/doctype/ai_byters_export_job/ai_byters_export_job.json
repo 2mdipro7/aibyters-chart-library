@@ -1,0 +1,23 @@
+{
+ "doctype": "DocType",
+ "name": "AI Byters Export Job",
+ "module": "AI Byters Charts",
+ "autoname": "prompt",
+ "engine": "InnoDB",
+ "field_order": ["requester", "dashboard", "export_format", "request_key", "status", "progress", "message", "expires_at", "deadline", "artifact_bytes"],
+ "fields": [
+  {"fieldname":"requester", "fieldtype":"Data", "label":"Requester", "read_only":1},
+  {"fieldname":"dashboard", "fieldtype":"Data", "label":"Dashboard", "read_only":1},
+  {"fieldname":"export_format", "fieldtype":"Select", "options":"docx\npdf\nxlsx\npptx", "label":"Format", "read_only":1},
+  {"fieldname":"request_key", "fieldtype":"Data", "label":"Request Fingerprint", "read_only":1, "hidden":1, "search_index":1},
+  {"fieldname":"status", "fieldtype":"Select", "options":"queued\nrunning\nready\nfailed\ncancelled\ncancelling\nexpired", "label":"Status", "read_only":1, "search_index":1},
+  {"fieldname":"progress", "fieldtype":"Int", "label":"Progress", "read_only":1},
+  {"fieldname":"message", "fieldtype":"Small Text", "label":"Message", "read_only":1},
+  {"fieldname":"expires_at", "fieldtype":"Datetime", "label":"Expires At", "read_only":1, "search_index":1},
+  {"fieldname":"deadline", "fieldtype":"Datetime", "label":"Execution Deadline", "read_only":1},
+  {"fieldname":"artifact_bytes", "fieldtype":"Int", "label":"Artifact Bytes", "read_only":1, "default":"0"}
+ ],
+ "permissions": [{"role":"System Manager", "read":1}],
+ "sort_field":"creation", "sort_order":"DESC", "track_changes":0,
+ "allow_import":0, "allow_rename":0, "allow_copy":0
+}
