@@ -167,6 +167,8 @@ The example server handles discovery and validation immediately. Rendering and f
 
 Agents can customize the options exposed by each schema, including supported colors, formatting, labels, dimensions and presentation controls. The JSON API does not accept arbitrary JavaScript or every native component prop. Use the [agent guide](packages/agent/README.md) for request examples, endpoints, resource limits and visual stories.
 
+Inside Frappe, [native Flow tools](docs/FRAPPE_FLOW.md) let an agent discover permitted sources, prepare and preview dashboard drafts, read saved panels and request private reports. They use the Flow session owner's existing access. Flow is optional; ordinary dashboards work on sites without it.
+
 ## Chart catalog
 
 The validated agent catalog contains **69 native kinds**. A few examples from each family:

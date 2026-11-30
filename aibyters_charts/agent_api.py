@@ -4,6 +4,15 @@ import frappe
 from . import api, dashboard_api, metric_api, query_engine, export_jobs
 
 
+def _flow_available():
+    """Detect the actual Flow tool API without importing our optional adapter."""
+    try:
+        from frappe.flow.lib.tool import Tool, ToolContext, tool
+        return bool(Tool and ToolContext and tool)
+    except ImportError:
+        return False
+
+
 @frappe.whitelist()
 def capabilities():
     api._system_user()
@@ -40,7 +49,7 @@ def capabilities():
         "method_prefix": "/api/method/aibyters_charts.",
         "execution": {"source": "permission-filtered DocType queries", "arbitrary_sql": False,
                       "stored_result_cache": False, "background_jobs": False,
-                      "frappe_document_export_worker": export_jobs.enabled(), "flow_adapter": False, "insights_adapter": False},
+                      "frappe_document_export_worker": export_jobs.enabled(), "flow_adapter": _flow_available(), "insights_adapter": False},
         "document_exports": {"implemented": True, "configured": export_jobs.enabled(),
                              "readiness": "Configuration only; a successful export is required to verify the runtime",
                              "formats": list(export_jobs.FORMATS), "background_queue": "aibyters_exports",

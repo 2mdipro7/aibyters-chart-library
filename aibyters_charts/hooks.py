@@ -19,3 +19,19 @@ override_whitelisted_methods = {
 has_permission["AI Byters Export Job"] = "aibyters_charts.export_jobs.has_permission"
 permission_query_conditions["AI Byters Export Job"] = "aibyters_charts.export_jobs.permission_query"
 scheduler_events = {"hourly": ["aibyters_charts.export_jobs.cleanup_expired"]}
+
+# Optional native Flow discovers these paths only on sites with Flow installed.
+flow_tools = [
+    "aibyters_charts.flow_tools.chart_capabilities",
+    "aibyters_charts.flow_tools.chart_sources",
+    "aibyters_charts.flow_tools.chart_fields",
+    "aibyters_charts.flow_tools.chart_workflow_draft",
+    "aibyters_charts.flow_tools.chart_validate_draft",
+    "aibyters_charts.flow_tools.chart_preview_panel",
+    "aibyters_charts.flow_tools.chart_list_dashboards",
+    "aibyters_charts.flow_tools.chart_get_dashboard",
+    "aibyters_charts.flow_tools.chart_run_panel",
+    "aibyters_charts.flow_tools.chart_export_status",
+    "aibyters_charts.flow_tools.chart_request_export",
+    "aibyters_charts.flow_tools.chart_get_export",
+]
