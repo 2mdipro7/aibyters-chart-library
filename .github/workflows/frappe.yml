@@ -84,6 +84,11 @@ jobs:
           /tmp/chart-bench/env/bin/python tests/frappe_e2e/test-entitlement.py enable
           trap '/tmp/chart-bench/env/bin/python "$GITHUB_WORKSPACE/tests/frappe_e2e/test-entitlement.py" restore; kill "$SERVER_PID" || true' EXIT
           node tests/frappe_e2e/builder-premium.mjs
+          # A small correctness/cleanup trial; production load runs are opt-in.
+          CI_DB_NAME="$(/tmp/chart-bench/env/bin/python -c "import json; print(json.load(open('/tmp/chart-bench/sites/charts.localhost/site_config.json'))['db_name'])")"
+          /tmp/chart-bench/env/bin/python tests/frappe_performance/benchmark.py \
+            --sites /tmp/chart-bench/sites --expected-db "$CI_DB_NAME" \
+            --url http://127.0.0.1:8008 --rows 1000 --output /tmp/aibyters-performance-smoke
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -92,3 +97,4 @@ jobs:
             visual/frappe-smoke/
             visual/frappe-dashboards/
             visual/frappe-builder/
+            /tmp/aibyters-performance-smoke/result.json
