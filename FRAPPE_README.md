@@ -1,10 +1,25 @@
 # AI Byters Charts for Frappe
 
-This branch packages the chart library as a Frappe Desk app. Open **AI Byters Charts → Chart Studio**, or `/app/aibyters-charts`, to choose a chart, map readable DocType fields, preview and save it. No ERPNext dependency and no AI-provider key are required.
+This branch packages the chart library as a Frappe Desk app with Chart Studio and two complete dashboard examples. Open **AI Byters Charts → Chart Studio**, or `/app/aibyters-charts`, to choose a chart, map readable DocType fields, preview and save it. No ERPNext dependency and no AI-provider key are required.
 
 ![AI Byters Chart Studio running inside Frappe Desk with a saved regional revenue chart](docs/images/frappe-desk-chart.png)
 
-Actual Frappe v16 test-site screenshot using example records. See the [dashboard gallery](README.md#dashboard-examples) for richer React compositions built with the same library; those multi-chart layouts are host-product examples, not a Frappe dashboard builder.
+Actual Frappe v16 test-site screenshot using example records. The [dashboard gallery](README.md#dashboard-examples) also shows the complete executive and operations dashboards running inside Desk.
+
+## Dashboard collection
+
+Open **Dashboard Examples** from the app workspace, or use the **Dashboard examples** button in Chart Studio:
+
+| Dashboard | Desk route | Contents |
+| --- | --- | --- |
+| Asterion Energy | `/app/aibyters-dashboards/executive` | Revenue, margin, regional contribution, portfolio mix and pipeline |
+| Helix Logistics | `/app/aibyters-dashboards/operations` | Global routes, fulfillment heatmap, service trend and hub capacity |
+
+These views use the same React components and scoped styles as the standalone playground. Tooltips, series visibility, map interaction and the Executive/Operations switch work inside Desk. Direct links survive refresh, and the layouts adapt to phone widths.
+
+Both examples use bundled illustrative data, identified in the header, and can be previewed on Free or Premium. They do not query your business records or change your entitlement. Chart Studio continues to enforce permissions and chart tiers for your own data. A dashboard editor, saved custom layouts and automatic DocType binding for these examples are not included.
+
+For an existing installation, pull this branch in the app checkout, then run `bench build --apps aibyters_charts` and `bench --site your-site migrate` from the Bench directory. Restart the server and reload Desk to pick up the new page and assets.
 
 ## Free and Premium
 
@@ -92,5 +107,7 @@ python -m unittest discover -s tests/frappe_backend -v
 Bench invokes Yarn 1 during app installation/build. The root `yarn.lock` supports that installation; `pnpm-lock.yaml` remains the library workspace lockfile. Root `build` verifies the shipped assets without requiring a workspace build; `build:library` compiles the original library packages. Do not replace the pnpm lockfile with Yarn's resolution.
 
 The browser smoke test requires a disposable `charts.localhost` site, Chrome and Node 24. Run `tests/frappe_e2e/seed.py` with the Bench Python environment after enabling `allow_tests`, then set `FRAPPE_TEST_URL`, `FRAPPE_TEST_PASSWORD` and (outside Windows) `CHROME_PATH` before running `node tests/frappe_e2e/browser.mjs`. Never seed a production site. See [validation evidence](docs/FRAPPE_VALIDATION.md) for the exact tested versions and remaining release checks.
+
+Run `node tests/frappe_e2e/dashboards.mjs` with the same environment to check dashboard navigation, tooltips, legend controls, map readiness, mobile sizing and cleanup. It captures actual Desk screenshots in `visual/frappe-dashboards/`; inspect them before copying the desktop images to `docs/images/` for publication.
 
 See [marketplace release checklist](docs/FRAPPE_MARKETPLACE.md). A working branch does not mean the app has been approved or published by Frappe Cloud.

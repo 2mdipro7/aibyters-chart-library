@@ -2,7 +2,7 @@
 
 This repository contains the chart library, a Vite playground, portable integration APIs and, on this branch, the Frappe Chart Studio app. Host-product deployment, a hosted rendering service and an AI model provider are separate integration steps. No provider key is needed for the included examples.
 
-The Asterion Energy and Helix Logistics dashboard screenshots are standalone React playground compositions. The Frappe app currently creates and saves individual charts; those multi-chart dashboards are not implemented inside Frappe. The Chart Studio screenshot in the Frappe guide is from an actual Frappe v16 test site.
+The README screenshots show Asterion Energy, Helix Logistics and Chart Studio running inside Frappe v16. The two full dashboards share their React component and styles with the playground. They use bundled illustrative data; custom dashboard editing and automatic DocType binding are not included. Chart Studio creates and saves individual charts from permission-filtered records.
 
 ## First run
 
@@ -28,6 +28,9 @@ These commands work in PowerShell, bash and zsh. `pnpm build:library` builds lib
 | Location | Start here for |
 | --- | --- |
 | `apps/playground/src/App.tsx` | Hash routes and playground composition |
+| `apps/playground/src/pages/DashboardShowcase.tsx` | Shared full dashboards; controlled host navigation or standalone hash routes |
+| `aibyters_charts/frontend/index.tsx` | Frappe bundle exports for chart rendering and dashboard mount/unmount |
+| `aibyters_charts/ai_byters_charts/page/aibyters_dashboards` | Native Desk page, route lifecycle and scoped host styles |
 | `apps/playground/src/pages/AgentStudio.tsx` | Agent requests and governance export examples |
 | `apps/playground/src/pages/AgentCoverage.tsx` | All catalog example rendering |
 | `packages/spec/src` | ChartSpec/DataFrame validation and presentation controls |

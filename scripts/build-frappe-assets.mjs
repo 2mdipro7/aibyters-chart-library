@@ -24,7 +24,12 @@ const notices = {name:'bundled-third-party-notices', async generateBundle(){
   }
   this.emitFile({type:'asset',fileName:'THIRD_PARTY_NOTICES.txt',source:sections.join('\n\n----------------------------------------\n\n')});
 }};
-await build(mergeConfig(loaded.config, { configFile: false, plugins:[notices], build: { outDir: destination, emptyOutDir: true } }));
+await build(mergeConfig(loaded.config, {
+  configFile: false,
+  plugins: [notices],
+  resolve: { alias: { '@aibyters/charts-geo': resolve('packages/charts-geo/src/index.ts') } },
+  build: { outDir: destination, emptyOutDir: true, lib: { entry: resolve('aibyters_charts/frontend/index.tsx') } },
+}));
 await copyFile(resolve('packages/theme/dist/index.css'), resolve(destination, 'aibyters-theme.css'));
 await copyFile(resolve('LICENSE'), resolve(destination, 'LICENSE'));
 await copyFile(resolve(destination, 'catalog.json'), resolve('aibyters_charts/chart_catalog.json'));

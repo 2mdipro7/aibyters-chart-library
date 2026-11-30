@@ -14,32 +14,34 @@ Charts, maps and diagrams for your product and its AI agents. Build interactive 
 | Other web frameworks | Mount a chart with the script-based [embed package](packages/embed/README.md). |
 | Desktop application | Render in an Electron, Tauri or WebView2 web surface. Packaging, the native bridge and desktop testing belong to the host app; this repository does not ship an `.exe` or a native Windows chart SDK. |
 | AI agent | Discover chart schemas, submit JSON, validate and render through the [agent API](packages/agent/README.md). |
-| Frappe Desk | Install [Chart Studio](FRAPPE_README.md) to create and save charts from permitted DocType records. |
+| Frappe Desk | Install [Chart Studio and the dashboard collection](FRAPPE_README.md). Explore complete dashboards or create charts from permitted DocType records. |
 | Reports and presentations | Compose files with the [document package](packages/documents/README.md). |
 
-This branch, `codex/frappe-marketplace`, includes both the library and the Frappe app. Chart Studio currently saves individual charts; the full dashboards below are React examples.
+This branch, `codex/frappe-marketplace`, includes both the library and the Frappe app. The same dashboard components run in the web playground and inside Frappe Desk.
 
 ## Dashboard examples
 
-These screenshots come from running examples built with the library. The company data is illustrative. Each caption identifies the environment used.
+The screenshots below were captured inside **Frappe v16**. These are interactive dashboards rendered in Desk, with illustrative company data. Open **AI Byters Charts → Dashboard Examples**, or select **Dashboard examples** in Chart Studio.
 
 ### Asterion Energy · Executive overview
 
-**React playground.** Revenue and gross margin, regional performance, portfolio mix and an opportunity funnel in one view.
+**Frappe Desk.** Revenue and gross margin, regional performance, portfolio mix and an opportunity funnel in one view. Hover for values and use the legend to show or hide a series.
 
-![Asterion Energy React dashboard showing revenue and margin trends, regional performance, portfolio mix and an opportunity funnel](docs/images/dashboard-executive.png)
+![Asterion Energy dashboard running inside Frappe Desk, with revenue and margin trends, regional performance, portfolio mix and an opportunity funnel](docs/images/frappe-dashboard-executive.png)
 
 ### Helix Logistics · Operations overview
 
-**React playground.** Global routes, regional fulfillment, delivery performance and hub capacity.
+**Frappe Desk.** Global routes, regional fulfillment, delivery performance and hub capacity. Switch between Executive and Operations without leaving Desk.
 
-![Helix Logistics React dashboard showing global routes, a fulfillment heatmap, delivery performance and hub capacity](docs/images/dashboard-operations.png)
+![Helix Logistics dashboard running inside Frappe Desk, with global routes, a fulfillment heatmap, delivery performance and hub capacity](docs/images/frappe-dashboard-operations.png)
 
-Both layouts adapt to smaller screens. After starting the playground, open `/#/showcase?view=executive` or `/#/showcase?view=operations`. Use the [dashboard source](apps/playground/src/pages/DashboardShowcase.tsx) and [styles](apps/playground/src/pages/DashboardShowcase.css) as a starting point for your own layout.
+Both layouts adapt to smaller screens. In Frappe, open `/app/aibyters-dashboards/executive` or `/app/aibyters-dashboards/operations`. The standalone playground keeps the same views at `/#/showcase?view=executive` and `/#/showcase?view=operations`. Both hosts use the same [dashboard source](apps/playground/src/pages/DashboardShowcase.tsx) and [styles](apps/playground/src/pages/DashboardShowcase.css).
+
+The dashboard collection uses bundled example data and is available on both app plans. Connecting these layouts to your own business data requires a host integration; a dashboard editor and automatic DocType binding are not included. Chart Studio remains the place to create and save individual charts from your records.
 
 ### Chart Studio · Frappe Desk
 
-**Frappe v16.** Choose a chart, map DocType fields, preview the result and save its configuration. This is the current Frappe app; a shared, multi-chart dashboard builder is not yet included.
+**Frappe v16.** Choose a chart, map DocType fields, preview the result and save its configuration.
 
 ![AI Byters Chart Studio inside Frappe v16, previewing a regional revenue chart from DocType records](docs/images/frappe-desk-chart.png)
 
@@ -155,7 +157,7 @@ bench build --apps aibyters_charts
 bench --site your-site migrate
 ```
 
-Restart a production Bench with `bench restart`, or run `bench start` for development. Open **AI Byters Charts → Chart Studio** in Desk. Follow the [Frappe setup guide](FRAPPE_README.md) for runtime requirements, permissions and Premium activation.
+Restart a production Bench with `bench restart`, or run `bench start` for development. Open **AI Byters Charts → Chart Studio** or **Dashboard Examples** in Desk. Follow the [Frappe setup guide](FRAPPE_README.md) for runtime requirements, permissions and Premium activation.
 
 | Frappe app plan | Included chart kinds |
 | --- | --- |
@@ -184,7 +186,9 @@ node scripts/release-check.mjs
 
 On this branch, `pnpm build` verifies the bundled Frappe assets; **`pnpm build:library` compiles the library**. The [developer handoff](docs/DEVELOPER_HANDOFF.md) covers package structure, browser checks and host integration.
 
-To refresh the README screenshots, start the playground and run `node scripts/dashboard-screenshots.mjs` with Node 24 and Chrome. Set `SHOWCASE_URL` for another port or `CHROME_PATH` for another Chrome installation. Images go to `docs/images/`; check results go to the ignored `visual/dashboard-showcase/` directory.
+To capture the Frappe dashboards, run `node tests/frappe_e2e/dashboards.mjs` against a disposable test site, with `FRAPPE_TEST_URL`, `FRAPPE_TEST_PASSWORD` and, if needed, `CHROME_PATH` set. It checks interactions and captures desktop/mobile views under `visual/frappe-dashboards/`. The reviewed desktop images are included in `docs/images/`.
+
+For standalone React captures, start the playground and run `node scripts/dashboard-screenshots.mjs`. Both capture scripts require Node 24 and Chrome. See the [Frappe guide](FRAPPE_README.md#development-and-checks) for test-site setup.
 
 ## License
 

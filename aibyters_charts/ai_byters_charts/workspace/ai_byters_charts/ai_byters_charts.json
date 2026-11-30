@@ -7,7 +7,24 @@
   "icon": "chart",
   "public": 1,
   "is_hidden": 0,
-  "content": "[{\"id\":\"charts-header\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">AI Byters Charts</span>\",\"col\":12}},{\"id\":\"charts-studio\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Chart Studio\",\"col\":4}}]",
-  "shortcuts": [{"label": "Chart Studio", "type": "Page", "link_to": "aibyters-charts", "color": "Teal"}],
-  "roles": [{"role": "Desk User"}]
+  "content": "[{\"id\":\"charts-header\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">AI Byters Charts</span>\",\"col\":12}},{\"id\":\"charts-studio\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Chart Studio\",\"col\":4}},{\"id\":\"charts-dashboards\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Dashboard Examples\",\"col\":4}}]",
+  "shortcuts": [
+    {
+      "label": "Chart Studio",
+      "type": "Page",
+      "link_to": "aibyters-charts",
+      "color": "Teal"
+    },
+    {
+      "label": "Dashboard Examples",
+      "type": "Page",
+      "link_to": "aibyters-dashboards",
+      "color": "Teal"
+    }
+  ],
+  "roles": [
+    {
+      "role": "Desk User"
+    }
+  ]
 }
