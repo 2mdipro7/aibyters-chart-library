@@ -34,6 +34,8 @@ jobs:
           sudo apt-get install -y libmariadb-dev mariadb-client redis-tools
           npm install --global yarn
           pip install frappe-bench uv cryptography
+          # This disposable service has no TLS certificate; applies only to this CI runner.
+          printf '[client]\nskip-ssl\n' > "$HOME/.my.cnf"
       - name: Offline policy tests
         run: python -m unittest discover -s tests/frappe_backend -v
       - name: Clean Bench install and permission tests
