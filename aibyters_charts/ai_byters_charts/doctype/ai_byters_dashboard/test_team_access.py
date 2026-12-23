@@ -153,7 +153,7 @@ class TestDashboardTeamAccess(FrappeTestCase):
         config["title"] = "Versioned team edit"
         # v16 Document._save defaults ignore_version=frappe.in_test. Exercise the
         # API with the deployed value so the native Version path actually runs.
-        with patch.object(frappe, "in_test", False):
+        with patch.object(frappe, "in_test", False, create=True):
             dash.save_dashboard(config, name, current["modified"])
         versions = sharing.list_revisions(name)
         self.assertTrue(versions)

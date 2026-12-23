@@ -4,7 +4,8 @@ import {join} from 'node:path';
 import {openBuilderBrowser} from './builder-browser.mjs';
 const b=await openBuilderBrowser(), report={checks:[],screenshots:[],exceptions:b.exceptions,passed:false};
 let name, otherName, fixtureSource, fixtureRole, fixtureUser;const recordNames=[];let createdRole=false,createdUser=false,createdSource=false;
-const api=(method,args={})=>b.evaluate(`frappe.call({method:${JSON.stringify(method)},args:${JSON.stringify(args)},type:'POST'}).then(r=>r.message)`);
+// A rejected frappe.call carries the XHR; surface the server's message instead of "Object".
+const api=(method,args={})=>b.evaluate(`frappe.call({method:${JSON.stringify(method)},args:${JSON.stringify(args)},type:'POST'}).then(r=>r.message,e=>{throw Error(${JSON.stringify(method)}+' failed: '+String(e?.responseText??e?.message??JSON.stringify(e)).slice(0,1500))})`);
 const check=async(label,expression)=>{if(!await b.evaluate(expression))throw Error(label);report.checks.push(label)};
 const photo=async filename=>{await b.screenshot(filename);report.screenshots.push(filename)};
 const panel={id:'enterprise_test',title:'Enterprise test total',description:'',kind:'metric',source_doctype:'',context_fields:{date:'observed_on'},encodings:{value:'measure_0'},width:6,height:260,query:{mode:'aggregate',filters:[],group_by:[],measures:[{field:'amount',operation:'sum',label:'Revenue'}]},options:{color:'#54d9b0',legend:true,decimals:0,prefix:'',suffix:''},presentation:{}};
