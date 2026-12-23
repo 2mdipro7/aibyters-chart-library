@@ -38,7 +38,8 @@
     "@aibyters/layout": "workspace:*",
     "@aibyters/spec": "workspace:*",
     "d3-geo": "^3.1.1",
-    "topojson-client": "^3.1.0"
+    "topojson-client": "^3.1.0",
+    "world-atlas": "2.0.2"
   },
   "peerDependencies": {
     "leaflet": "^1.9.4",

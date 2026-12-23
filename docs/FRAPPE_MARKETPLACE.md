@@ -2,9 +2,13 @@
 
 App identifier: `aibyters_charts`. Product title: AI Byters Charts. Initial compatibility target: Frappe v16; no ERPNext requirement. App-name availability must be confirmed in the marketplace before submission.
 
-The branch provides a Python app, Chart Studio, a no-code Dashboard Builder, five dashboard examples, saved chart/dashboard DocTypes, a Free/Premium catalog, signed entitlements, bundled assets and tests. It has no checkout, payment credentials or automated Frappe Cloud subscription-to-token bridge.
+The branch provides a Python app, Chart Studio, a no-code Dashboard Builder, five dashboard examples, saved chart/dashboard DocTypes, a Free/Premium catalog, signed entitlements, bundled assets and tests. It has no checkout or payment credentials. On Frappe Cloud it recognises a paid Marketplace subscription through the site's `sk_aibyters_charts` key (`aibyters_charts/subscription.py`); that path is unit-tested but has not yet been exercised against a real paid subscription.
 
 ## Before submitting
+
+- Generate the issuer Ed25519 key pair offline, set `PUBLISHER_PUBLIC_KEY` in `aibyters_charts/subscription.py`, and keep the private key out of the repository.
+- Use `docs/MARKETPLACE_LISTING.md` for the listing text. The automated review rejects install commands and links in the long description.
+- After creating paid plans, subscribe a test site and confirm Premium unlocks, then cancel and confirm it returns to Free within the hour.
 
 - Push the branch to an owner-controlled public GitHub repository. Confirm name availability.
 - Verify a clean install, migrate, uninstall and upgrade on the intended Frappe v16 release.

@@ -32,7 +32,7 @@ Free includes **28 kinds**: metric, delta, target, progress, sparkline, line, ar
 
 The remaining **41 kinds** are Premium, including volcano, Sankey, maps, workflows and governance visuals. The gallery gets availability from the server and marks unavailable kinds. Both save and execution enforce the entitlement, including direct document saves. `aibyters_charts/license.py` is the source of truth for Free membership; the UI derives its counts from the catalog.
 
-Pricing, payments and Frappe Cloud subscription provisioning are **not configured**. This release provides the product tiers and an entitlement adapter, not a billing service. Invalid, missing, wrong-site or expired entitlements return the app to Free without deleting saved charts.
+On Frappe Cloud, a paid Marketplace subscription unlocks Premium automatically: the app reads the subscription key that Frappe Cloud writes into site config and confirms the plan with Frappe Cloud, caching the answer for an hour. Elsewhere, Premium is unlocked with a signed token (see Premium activation). Invalid, missing, wrong-site or expired entitlements, a cancelled subscription, or an unreachable Frappe Cloud return the app to Free without deleting saved charts. Plan prices and payouts are set in the publisher's Frappe Cloud account, not in this code.
 
 All code retains its MIT license. The offering sells managed integration, updates/support and Premium app features; it does not revoke existing MIT rights. A self-hosted administrator controls their server and can change code or verification keys. This is not DRM.
 
@@ -64,6 +64,10 @@ Chart Studio reads raw records. Dashboard Builder also supports count, sum, aver
 Dashboard filters apply company, branch and date values through explicit field mappings on each panel. Missing mappings produce an error. Viewers can change runtime filters without changing saved defaults. Expand **Inspect data** to inspect returned rows or download a CSV; it contains only the bounded result already returned to you. See the [dashboard guide](docs/FRAPPE_DASHBOARDS.md) for the API and limits.
 
 ## Premium activation
+
+Marketplace installs on Frappe Cloud need no keys: choose a paid plan and reload Desk. A System Manager can force an immediate re-check with `aibyters_charts.subscription.refresh`.
+
+For other sites, the publisher's Ed25519 public key is compiled into the app as `PUBLISHER_PUBLIC_KEY` in `aibyters_charts/subscription.py`. Once it is set, a key in site config is ignored outside test sites, so a site cannot substitute its own key. Until it is set, the site-config key below is used.
 
 The trusted operator provisions these site configuration keys:
 

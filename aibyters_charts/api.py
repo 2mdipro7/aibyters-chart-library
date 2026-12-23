@@ -7,7 +7,7 @@ from pathlib import Path
 
 import frappe
 from frappe import _
-from .license import FREE_KINDS, license_state
+from .license import FREE_KINDS
 
 MAX_BYTES = 65536
 MAX_FIELDS = 12
@@ -30,7 +30,8 @@ def _system_user():
 
 
 def _plan():
-    return license_state(frappe.conf.get("aibyters_license_public_key"), frappe.conf.get("aibyters_license_token"), frappe.local.site)
+    from . import subscription
+    return subscription.current_plan()
 
 
 def _catalog():

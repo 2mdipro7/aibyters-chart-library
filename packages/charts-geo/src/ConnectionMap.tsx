@@ -1,7 +1,7 @@
 import { WidgetCard } from "@aibyters/layout";
 import { ComposableMap, Geographies, Geography, Marker, Line, ZoomableGroup } from "react-simple-maps";
 
-const geoUrl = "https://unpkg.com/world-atlas@2.0.2/countries-110m.json";
+import { worldGeography as geoUrl } from "./world";
 
 export interface ConnectionMapProps {
   title: string;

@@ -3,7 +3,7 @@ import { WidgetCard } from "@aibyters/layout";
 import { formatCompactNumber } from "@aibyters/spec";
 import { ComposableMap, Geographies, Geography, ZoomableGroup } from "react-simple-maps";
 
-const geoUrl = "https://unpkg.com/world-atlas@2.0.2/countries-110m.json";
+import { worldGeography as geoUrl } from "./world";
 
 export interface ChoroplethMapProps {
   title: string;

@@ -70,6 +70,15 @@
       ],
       "@aibyters/charts-governance": [
         "./packages/charts-governance/src/index.ts"
+      ],
+      "@aibyters/renderer": [
+        "./packages/renderer/src/index.ts"
+      ],
+      "@aibyters/renderer/planner": [
+        "./packages/renderer/src/planner.ts"
+      ],
+      "@aibyters/embed": [
+        "./packages/embed/src/index.tsx"
       ]
     }
   }
