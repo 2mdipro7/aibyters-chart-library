@@ -411,7 +411,7 @@ class Benchmark:
         if any(name not in (self.m['source'], self.m['scope']) for name in self.m['created_doctypes']):
             raise HarnessError('Recovery created DocType is outside the run')
         for user in self.m['created_users']:
-            if not re.fullmatch(r'ab-perf-' + run + r'-\d{1,2}@example\.invalid', user):
+            if not re.fullmatch(r'ab-perf-' + run + r'-\d{1,2}@example\.test', user):
                 raise HarnessError('Recovery user is outside the run')
         for key in ('source', 'scope'):
             if self.m[key] not in self.m['created_doctypes']:
