@@ -1,0 +1,1356 @@
+{
+  "version": 3,
+  "kinds": [
+    {
+      "kind": "stacked_area",
+      "component": "StackedAreaChart",
+      "use": "composition of several measures over time",
+      "rows": "many",
+      "encodings": {
+        "x": {
+          "type": "dimension"
+        },
+        "y": {
+          "type": "measure",
+          "many": true
+        },
+        "color": {
+          "type": "dimension",
+          "optional": true
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "radar",
+      "component": "RadarChart",
+      "use": "multiple capabilities on a common scale",
+      "rows": "many",
+      "encodings": {
+        "index": {
+          "type": "dimension"
+        },
+        "values": {
+          "type": "measure",
+          "many": true
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "scatter",
+      "component": "ScatterChart",
+      "use": "relationship between two numeric measures",
+      "rows": "many",
+      "encodings": {
+        "x": {
+          "type": "measure"
+        },
+        "y": {
+          "type": "measure"
+        },
+        "name": {
+          "type": "dimension",
+          "optional": true
+        },
+        "group": {
+          "type": "dimension",
+          "optional": true
+        },
+        "size": {
+          "type": "measure",
+          "optional": true
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "bubble",
+      "component": "BubbleChart",
+      "use": "two measures with a third encoded by point size",
+      "rows": "many",
+      "encodings": {
+        "x": {
+          "type": "measure"
+        },
+        "y": {
+          "type": "measure"
+        },
+        "size": {
+          "type": "measure"
+        },
+        "name": {
+          "type": "dimension",
+          "optional": true
+        },
+        "group": {
+          "type": "dimension",
+          "optional": true
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "radial_bar",
+      "component": "RadialBarChart",
+      "use": "several rates against a shared maximum",
+      "rows": "many",
+      "encodings": {
+        "name": {
+          "type": "dimension"
+        },
+        "value": {
+          "type": "measure"
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "timeline",
+      "component": "TimelineChart",
+      "use": "dated milestones and events",
+      "rows": "many",
+      "encodings": {
+        "date": {
+          "type": "dimension"
+        },
+        "label": {
+          "type": "dimension"
+        },
+        "category": {
+          "type": "dimension",
+          "optional": true
+        },
+        "description": {
+          "type": "dimension",
+          "optional": true
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "bullet",
+      "component": "BulletChart",
+      "use": "actuals against targets and optional reference ranges",
+      "rows": "many",
+      "encodings": {
+        "name": {
+          "type": "dimension"
+        },
+        "actual": {
+          "type": "measure"
+        },
+        "target": {
+          "type": "measure"
+        },
+        "comparative": {
+          "type": "measure",
+          "optional": true
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "polar_area",
+      "component": "PolarAreaChart",
+      "use": "category values shown as radial sectors",
+      "rows": "many",
+      "encodings": {
+        "name": {
+          "type": "dimension"
+        },
+        "value": {
+          "type": "measure"
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "composition_band",
+      "component": "CompositionBandChart",
+      "use": "compact proportional composition with a key",
+      "rows": "many",
+      "encodings": {
+        "name": {
+          "type": "dimension"
+        },
+        "value": {
+          "type": "measure"
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "paired_bar",
+      "component": "PairedBarChart",
+      "use": "two measures side by side per category",
+      "rows": "many",
+      "encodings": {
+        "name": {
+          "type": "dimension"
+        },
+        "a": {
+          "type": "measure"
+        },
+        "b": {
+          "type": "measure"
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "status_strip",
+      "component": "StatusStripChart",
+      "use": "status and optional item count per workstream",
+      "rows": "many",
+      "encodings": {
+        "label": {
+          "type": "dimension"
+        },
+        "status": {
+          "type": "dimension"
+        },
+        "count": {
+          "type": "measure",
+          "optional": true
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "competitive_positioning",
+      "component": "CompetitivePositioningChart",
+      "use": "named entities positioned on two numeric dimensions",
+      "rows": "many",
+      "encodings": {
+        "name": {
+          "type": "dimension"
+        },
+        "x": {
+          "type": "measure"
+        },
+        "y": {
+          "type": "measure"
+        },
+        "size": {
+          "type": "measure",
+          "optional": true
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "swot",
+      "component": "SWOTAnalysisCard",
+      "use": "strategic factors categorized as strengths, weaknesses, opportunities or threats",
+      "rows": "many",
+      "encodings": {
+        "category": {
+          "type": "dimension"
+        },
+        "text": {
+          "type": "dimension"
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "pestle",
+      "component": "PestleAnalysisCard",
+      "use": "factors categorized as political, economic, sociocultural, technological, legal or environmental",
+      "rows": "many",
+      "encodings": {
+        "category": {
+          "type": "dimension"
+        },
+        "text": {
+          "type": "dimension"
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "risk_matrix",
+      "component": "RiskMatrixChart",
+      "use": "likelihood and impact on ordinal integer scales 1–5",
+      "rows": "many",
+      "encodings": {
+        "name": {
+          "type": "dimension"
+        },
+        "likelihood": {
+          "type": "measure"
+        },
+        "impact": {
+          "type": "measure"
+        },
+        "id": {
+          "type": "dimension",
+          "optional": true
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "histogram",
+      "component": "HistogramChart",
+      "use": "distribution of raw numeric observations",
+      "rows": "many",
+      "encodings": {
+        "value": {
+          "type": "measure"
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "box_plot",
+      "component": "BoxPlotChart",
+      "use": "quartiles and outliers of numeric observations per group",
+      "rows": "many",
+      "encodings": {
+        "group": {
+          "type": "dimension"
+        },
+        "value": {
+          "type": "measure"
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "control",
+      "component": "ControlChart",
+      "use": "numeric process observations against supplied established mean/lcl/ucl",
+      "rows": "many",
+      "encodings": {
+        "time": {
+          "type": "dimension"
+        },
+        "value": {
+          "type": "measure"
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "violin",
+      "component": "ViolinChart",
+      "use": "density of raw numeric observations per group",
+      "rows": "many",
+      "encodings": {
+        "group": {
+          "type": "dimension"
+        },
+        "value": {
+          "type": "measure"
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "candlestick",
+      "component": "CandlestickChart",
+      "use": "open/high/low/close observations per date",
+      "rows": "many",
+      "encodings": {
+        "date": {
+          "type": "dimension"
+        },
+        "open": {
+          "type": "measure"
+        },
+        "high": {
+          "type": "measure"
+        },
+        "low": {
+          "type": "measure"
+        },
+        "close": {
+          "type": "measure"
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "volcano",
+      "component": "VolcanoPlot",
+      "use": "signed log2 effects versus nonnegative -log10 adjusted-p significance",
+      "rows": "many",
+      "encodings": {
+        "effect": {
+          "type": "measure"
+        },
+        "significance": {
+          "type": "measure"
+        },
+        "id": {
+          "type": "dimension",
+          "optional": true
+        },
+        "name": {
+          "type": "dimension",
+          "optional": true
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "choropleth",
+      "component": "ChoroplethMap",
+      "use": "country/region values on a world map",
+      "rows": "many",
+      "encodings": {
+        "region": {
+          "type": "dimension"
+        },
+        "value": {
+          "type": "measure"
+        }
+      },
+      "browserOnly": true
+    },
+    {
+      "kind": "bubble_map",
+      "component": "BubbleMap",
+      "use": "sized points at explicit longitude/latitude coordinates",
+      "rows": "many",
+      "encodings": {
+        "name": {
+          "type": "dimension"
+        },
+        "longitude": {
+          "type": "measure"
+        },
+        "latitude": {
+          "type": "measure"
+        },
+        "value": {
+          "type": "measure"
+        }
+      },
+      "browserOnly": true
+    },
+    {
+      "kind": "connection_map",
+      "component": "ConnectionMap",
+      "use": "weighted routes between named geographic endpoints",
+      "rows": "many",
+      "encodings": {
+        "source": {
+          "type": "dimension"
+        },
+        "sourceLongitude": {
+          "type": "measure"
+        },
+        "sourceLatitude": {
+          "type": "measure"
+        },
+        "target": {
+          "type": "dimension"
+        },
+        "targetLongitude": {
+          "type": "measure"
+        },
+        "targetLatitude": {
+          "type": "measure"
+        },
+        "value": {
+          "type": "measure",
+          "optional": true
+        }
+      },
+      "browserOnly": true
+    },
+    {
+      "kind": "tile_map",
+      "component": "TileMap",
+      "use": "interactive geographic points over host-configured map tiles",
+      "rows": "many",
+      "encodings": {
+        "name": {
+          "type": "dimension"
+        },
+        "longitude": {
+          "type": "measure"
+        },
+        "latitude": {
+          "type": "measure"
+        },
+        "value": {
+          "type": "measure",
+          "optional": true
+        },
+        "details": {
+          "type": "dimension",
+          "optional": true
+        }
+      },
+      "browserOnly": true
+    },
+    {
+      "kind": "network",
+      "component": "NetworkGraph",
+      "use": "weighted directed links between named nodes",
+      "rows": "many",
+      "encodings": {
+        "source": {
+          "type": "dimension"
+        },
+        "target": {
+          "type": "dimension"
+        },
+        "value": {
+          "type": "measure",
+          "optional": true
+        },
+        "sourceGroup": {
+          "type": "measure",
+          "optional": true
+        },
+        "targetGroup": {
+          "type": "measure",
+          "optional": true
+        }
+      },
+      "browserOnly": true
+    },
+    {
+      "kind": "dependency_tree",
+      "component": "DependencyTree",
+      "use": "hierarchy with unique ids and nullable parent ids",
+      "rows": "many",
+      "encodings": {
+        "id": {
+          "type": "dimension"
+        },
+        "parent": {
+          "type": "dimension"
+        },
+        "name": {
+          "type": "dimension"
+        }
+      },
+      "browserOnly": true
+    },
+    {
+      "kind": "chord",
+      "component": "ChordDiagram",
+      "use": "directed interaction matrix from weighted source/target rows",
+      "rows": "many",
+      "encodings": {
+        "source": {
+          "type": "dimension"
+        },
+        "target": {
+          "type": "dimension"
+        },
+        "value": {
+          "type": "measure"
+        }
+      },
+      "browserOnly": true
+    },
+    {
+      "kind": "metric_strip",
+      "component": "MetricStrip",
+      "use": "a labeled strip of scalar indicators",
+      "rows": "many",
+      "encodings": {
+        "label": {
+          "type": "dimension"
+        },
+        "value": {
+          "type": "any"
+        },
+        "sub": {
+          "type": "dimension",
+          "optional": true
+        },
+        "delta": {
+          "type": "measure",
+          "optional": true
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "flow",
+      "component": "FlowChart",
+      "use": "positioned workflow nodes and optional outgoing edges; supports all six node types",
+      "rows": "many",
+      "encodings": {
+        "id": {
+          "type": "dimension"
+        },
+        "label": {
+          "type": "dimension"
+        },
+        "type": {
+          "type": "dimension"
+        },
+        "x": {
+          "type": "measure"
+        },
+        "y": {
+          "type": "measure"
+        },
+        "target": {
+          "type": "dimension",
+          "optional": true
+        },
+        "edgeLabel": {
+          "type": "dimension",
+          "optional": true
+        },
+        "parent": {
+          "type": "dimension",
+          "optional": true
+        },
+        "width": {
+          "type": "measure",
+          "optional": true
+        },
+        "height": {
+          "type": "measure",
+          "optional": true
+        },
+        "subtitle": {
+          "type": "dimension",
+          "optional": true
+        }
+      },
+      "browserOnly": true
+    },
+    {
+      "kind": "severity",
+      "component": "SeverityCard",
+      "use": "status and a human-readable message",
+      "rows": "one",
+      "encodings": {
+        "status": {
+          "type": "dimension"
+        },
+        "message": {
+          "type": "dimension"
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "matrix",
+      "component": "MatrixTable",
+      "use": "long-form cross-tabulation; duplicate cells sum by row/column dimensions",
+      "rows": "many",
+      "encodings": {
+        "rows": {
+          "type": "dimension",
+          "many": true
+        },
+        "columns": {
+          "type": "dimension",
+          "many": true
+        },
+        "values": {
+          "type": "measure",
+          "many": true
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "forecast",
+      "component": "ForecastBand",
+      "use": "actuals, forecasts and supplied lower/upper planning bounds",
+      "rows": "many",
+      "encodings": {
+        "time": {
+          "type": "dimension"
+        },
+        "actual": {
+          "type": "measure"
+        },
+        "forecast": {
+          "type": "measure"
+        },
+        "lowerBound": {
+          "type": "measure"
+        },
+        "upperBound": {
+          "type": "measure"
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "anomaly",
+      "component": "AnomalyTimeline",
+      "use": "numeric observations with explicit boolean anomaly flags",
+      "rows": "many",
+      "encodings": {
+        "time": {
+          "type": "dimension"
+        },
+        "value": {
+          "type": "measure"
+        },
+        "isAnomaly": {
+          "type": "any"
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "insight",
+      "component": "InsightCard",
+      "use": "a source-grounded insight with severity and summary",
+      "rows": "one",
+      "encodings": {
+        "severity": {
+          "type": "dimension"
+        },
+        "summary": {
+          "type": "dimension"
+        },
+        "metric": {
+          "type": "measure",
+          "optional": true
+        },
+        "evidenceIds": {
+          "type": "dimension",
+          "optional": true
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "recommendation",
+      "component": "RecommendationCard",
+      "use": "an action, confidence, impact and reason",
+      "rows": "one",
+      "encodings": {
+        "action": {
+          "type": "dimension"
+        },
+        "confidence": {
+          "type": "measure"
+        },
+        "impact": {
+          "type": "dimension"
+        },
+        "reason": {
+          "type": "dimension"
+        }
+      },
+      "browserOnly": false
+    },
+    {
+      "kind": "heatmap",
+      "use": "intensity across two categorical axes",
+      "rows": "many",
+      "encodings": {
+        "x": {
+          "type": "dimension"
+        },
+        "y": {
+          "type": "dimension"
+        },
+        "value": {
+          "type": "measure"
+        }
+      },
+      "component": "HeatmapChart",
+      "browserOnly": false
+    },
+    {
+      "kind": "sankey",
+      "use": "positive quantities flowing through an acyclic graph, one row per edge",
+      "rows": "many",
+      "encodings": {
+        "source": {
+          "type": "dimension"
+        },
+        "target": {
+          "type": "dimension"
+        },
+        "value": {
+          "type": "measure"
+        }
+      },
+      "component": "SankeyChart",
+      "browserOnly": false
+    },
+    {
+      "kind": "renewals_calendar",
+      "use": "renewal events on a Monday-first calendar; ISO YYYY-MM-DD dates",
+      "rows": "many",
+      "encodings": {
+        "date": {
+          "type": "dimension"
+        },
+        "name": {
+          "type": "dimension"
+        },
+        "status": {
+          "type": "dimension",
+          "optional": true
+        }
+      },
+      "presentation": {
+        "month": [
+          "YYYY-MM"
+        ]
+      },
+      "component": "RenewalsCalendar",
+      "browserOnly": false
+    },
+    {
+      "kind": "policy_diagram",
+      "use": "acyclic policy decisions and workflow edges, one row per directed edge",
+      "rows": "many",
+      "encodings": {
+        "source": {
+          "type": "dimension"
+        },
+        "target": {
+          "type": "dimension"
+        },
+        "label": {
+          "type": "dimension",
+          "optional": true
+        }
+      },
+      "component": "PolicyDiagram",
+      "browserOnly": false
+    },
+    {
+      "kind": "enforcement_flow",
+      "use": "PN signature: policy checks through enforcement and escalation, acyclic edges",
+      "rows": "many",
+      "encodings": {
+        "source": {
+          "type": "dimension"
+        },
+        "target": {
+          "type": "dimension"
+        },
+        "label": {
+          "type": "dimension",
+          "optional": true
+        }
+      },
+      "component": "EnforcementFlow",
+      "browserOnly": false
+    },
+    {
+      "kind": "policy_gate_sankey",
+      "use": "PN signature: volumes passing or failing policy gates, positive acyclic edges",
+      "rows": "many",
+      "encodings": {
+        "source": {
+          "type": "dimension"
+        },
+        "target": {
+          "type": "dimension"
+        },
+        "value": {
+          "type": "measure"
+        }
+      },
+      "component": "PolicyGateSankey",
+      "browserOnly": false
+    },
+    {
+      "kind": "roi_waterfall",
+      "use": "PN signature: signed investment, savings and benefit changes leading to ROI total",
+      "rows": "many",
+      "encodings": {
+        "x": {
+          "type": "dimension"
+        },
+        "y": {
+          "type": "measure"
+        }
+      },
+      "component": "RoiWaterfall",
+      "browserOnly": false
+    },
+    {
+      "kind": "governance_scorecard",
+      "use": "PN signature: governance metrics and their positive targets; larger values mean progress",
+      "rows": "many",
+      "encodings": {
+        "name": {
+          "type": "dimension"
+        },
+        "value": {
+          "type": "measure"
+        },
+        "target": {
+          "type": "measure"
+        },
+        "status": {
+          "type": "dimension",
+          "optional": true
+        }
+      },
+      "component": "GovernanceScorecard",
+      "browserOnly": false
+    },
+    {
+      "kind": "metric",
+      "use": "a single figure (total revenue, bookings today)",
+      "rows": "one",
+      "encodings": {
+        "value": {
+          "type": "measure"
+        }
+      },
+      "component": "MetricCard",
+      "browserOnly": false
+    },
+    {
+      "kind": "delta",
+      "use": "one figure compared with an earlier one (this month vs last month)",
+      "rows": "one",
+      "encodings": {
+        "value": {
+          "type": "measure",
+          "note": "current"
+        },
+        "comparison": {
+          "type": "measure",
+          "note": "earlier"
+        }
+      },
+      "component": "DeltaCard",
+      "browserOnly": false
+    },
+    {
+      "kind": "target",
+      "use": "one figure against a goal",
+      "rows": "one",
+      "encodings": {
+        "value": {
+          "type": "measure"
+        },
+        "target": {
+          "type": "measure",
+          "note": "goal"
+        }
+      },
+      "component": "TargetCard",
+      "browserOnly": false
+    },
+    {
+      "kind": "gauge",
+      "use": "one rate or level on a dial (occupancy %, % of target)",
+      "rows": "one",
+      "encodings": {
+        "value": {
+          "type": "measure"
+        },
+        "max": {
+          "type": "measure",
+          "note": "top of the dial, default 100",
+          "optional": true
+        },
+        "target": {
+          "type": "measure",
+          "note": "target mark",
+          "optional": true
+        }
+      },
+      "component": "GaugeChart",
+      "browserOnly": false
+    },
+    {
+      "kind": "progress",
+      "use": "how far one figure is towards its maximum",
+      "rows": "one",
+      "encodings": {
+        "value": {
+          "type": "measure"
+        },
+        "max": {
+          "type": "measure"
+        }
+      },
+      "component": "ProgressCard",
+      "browserOnly": false
+    },
+    {
+      "kind": "line",
+      "use": "one or more measures over time (daily occupancy, monthly revenue)",
+      "rows": "many",
+      "encodings": {
+        "x": {
+          "type": "dimension",
+          "note": "time"
+        },
+        "y": {
+          "type": "measure",
+          "many": true
+        },
+        "color": {
+          "type": "dimension",
+          "optional": true
+        }
+      },
+      "component": "LineChart",
+      "browserOnly": false
+    },
+    {
+      "kind": "area",
+      "use": "volume over time; stacked shows how parts add up to the total",
+      "rows": "many",
+      "encodings": {
+        "x": {
+          "type": "dimension",
+          "note": "time"
+        },
+        "y": {
+          "type": "measure",
+          "many": true
+        },
+        "color": {
+          "type": "dimension",
+          "optional": true
+        }
+      },
+      "presentation": {
+        "mode": [
+          "stacked",
+          "overlap"
+        ]
+      },
+      "component": "AreaChart",
+      "browserOnly": false
+    },
+    {
+      "kind": "sparkline",
+      "use": "a compact trend with the latest value",
+      "rows": "many",
+      "encodings": {
+        "time": {
+          "type": "dimension"
+        },
+        "value": {
+          "type": "measure"
+        }
+      },
+      "component": "SparklineCard",
+      "browserOnly": false
+    },
+    {
+      "kind": "combo",
+      "use": "two measures on one timeline, one as bars and one as a line (revenue and occupancy)",
+      "rows": "many",
+      "encodings": {
+        "x": {
+          "type": "dimension"
+        },
+        "yBar": {
+          "type": "measure"
+        },
+        "yLine": {
+          "type": "measure"
+        }
+      },
+      "component": "ComboChart",
+      "browserOnly": false
+    },
+    {
+      "kind": "column",
+      "use": "a measure per category in a natural order (months, weekdays, room types)",
+      "rows": "many",
+      "maxRows": 24,
+      "encodings": {
+        "x": {
+          "type": "dimension"
+        },
+        "y": {
+          "type": "measure",
+          "many": true
+        },
+        "color": {
+          "type": "dimension",
+          "optional": true
+        }
+      },
+      "presentation": {
+        "mode": [
+          "grouped",
+          "stacked"
+        ]
+      },
+      "component": "ColumnChart",
+      "browserOnly": false
+    },
+    {
+      "kind": "bar",
+      "use": "a measure per category with long names, several measures side by side",
+      "rows": "many",
+      "maxRows": 30,
+      "encodings": {
+        "y": {
+          "type": "dimension"
+        },
+        "x": {
+          "type": "measure",
+          "many": true
+        },
+        "color": {
+          "type": "dimension",
+          "optional": true
+        }
+      },
+      "presentation": {
+        "mode": [
+          "grouped",
+          "stacked"
+        ]
+      },
+      "component": "BarChart",
+      "browserOnly": false
+    },
+    {
+      "kind": "ranked_bar",
+      "use": "a ranking, best first (top guests, top rooms, top expense categories)",
+      "rows": "many",
+      "maxRows": 50,
+      "encodings": {
+        "name": {
+          "type": "dimension"
+        },
+        "value": {
+          "type": "measure"
+        }
+      },
+      "component": "RankedBarChart",
+      "browserOnly": false
+    },
+    {
+      "kind": "lollipop",
+      "use": "a ranking or comparison of many categories with a lighter look than bars",
+      "rows": "many",
+      "maxRows": 40,
+      "encodings": {
+        "name": {
+          "type": "dimension"
+        },
+        "value": {
+          "type": "measure"
+        }
+      },
+      "component": "LollipopChart",
+      "browserOnly": false
+    },
+    {
+      "kind": "pareto",
+      "use": "which few categories make most of the total (the 80/20 view)",
+      "rows": "many",
+      "maxRows": 30,
+      "encodings": {
+        "name": {
+          "type": "dimension"
+        },
+        "value": {
+          "type": "measure"
+        }
+      },
+      "component": "ParetoChart",
+      "browserOnly": false
+    },
+    {
+      "kind": "diverging_bar",
+      "use": "gains and losses per category, positive and negative values (change vs last month, profit per category)",
+      "rows": "many",
+      "maxRows": 30,
+      "encodings": {
+        "name": {
+          "type": "dimension"
+        },
+        "value": {
+          "type": "measure",
+          "note": "signed"
+        }
+      },
+      "component": "DivergingBarChart",
+      "browserOnly": false
+    },
+    {
+      "kind": "dumbbell",
+      "use": "two values per category and the gap between them (last year vs this year per room type)",
+      "rows": "many",
+      "maxRows": 20,
+      "encodings": {
+        "name": {
+          "type": "dimension"
+        },
+        "a": {
+          "type": "measure",
+          "note": "first"
+        },
+        "b": {
+          "type": "measure",
+          "note": "second"
+        }
+      },
+      "component": "DumbbellChart",
+      "browserOnly": false
+    },
+    {
+      "kind": "slope",
+      "use": "how each category moved between two points in time",
+      "rows": "many",
+      "maxRows": 12,
+      "encodings": {
+        "name": {
+          "type": "dimension"
+        },
+        "start": {
+          "type": "measure",
+          "note": "before"
+        },
+        "end": {
+          "type": "measure",
+          "note": "after"
+        }
+      },
+      "component": "SlopeChart",
+      "browserOnly": false
+    },
+    {
+      "kind": "donut",
+      "use": "shares of a whole with the total in the middle",
+      "rows": "many",
+      "maxRows": 8,
+      "encodings": {
+        "name": {
+          "type": "dimension"
+        },
+        "value": {
+          "type": "measure"
+        }
+      },
+      "component": "DonutChart",
+      "browserOnly": false
+    },
+    {
+      "kind": "pie",
+      "use": "shares of a whole",
+      "rows": "many",
+      "maxRows": 8,
+      "encodings": {
+        "name": {
+          "type": "dimension"
+        },
+        "value": {
+          "type": "measure"
+        }
+      },
+      "component": "PieChart",
+      "browserOnly": false
+    },
+    {
+      "kind": "waffle",
+      "use": "shares of a whole as a 10x10 grid, easy to read as percentages",
+      "rows": "many",
+      "maxRows": 6,
+      "encodings": {
+        "name": {
+          "type": "dimension"
+        },
+        "value": {
+          "type": "measure"
+        }
+      },
+      "component": "WaffleChart",
+      "browserOnly": false
+    },
+    {
+      "kind": "treemap",
+      "use": "shares of a whole with many parts (expenses by category)",
+      "rows": "many",
+      "maxRows": 40,
+      "encodings": {
+        "name": {
+          "type": "dimension"
+        },
+        "value": {
+          "type": "measure"
+        }
+      },
+      "component": "TreemapChart",
+      "browserOnly": false
+    },
+    {
+      "kind": "progress_rings",
+      "use": "a rate per category, each out of its own maximum (occupancy per room type)",
+      "rows": "many",
+      "maxRows": 8,
+      "encodings": {
+        "name": {
+          "type": "dimension"
+        },
+        "value": {
+          "type": "measure"
+        },
+        "max": {
+          "type": "measure",
+          "note": "denominator per row",
+          "optional": true
+        }
+      },
+      "component": "ProgressRingGroup",
+      "browserOnly": false
+    },
+    {
+      "kind": "funnel",
+      "use": "counts dropping through ordered stages (enquiries, reservations, check-ins)",
+      "rows": "many",
+      "maxRows": 8,
+      "encodings": {
+        "stage": {
+          "type": "dimension"
+        },
+        "value": {
+          "type": "measure"
+        }
+      },
+      "component": "FunnelChart",
+      "browserOnly": false
+    },
+    {
+      "kind": "waterfall",
+      "use": "how steps add and subtract to reach a total (income, then each expense)",
+      "rows": "many",
+      "maxRows": 15,
+      "encodings": {
+        "x": {
+          "type": "dimension"
+        },
+        "y": {
+          "type": "measure",
+          "note": "signed change"
+        }
+      },
+      "component": "WaterfallChart",
+      "browserOnly": false
+    },
+    {
+      "kind": "table",
+      "use": "lists of records or anything with many columns",
+      "rows": "many",
+      "encodings": {
+        "columns": {
+          "type": "any",
+          "many": true
+        }
+      },
+      "component": "DataTable",
+      "browserOnly": false
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "doctype": "Page",
+  "name": "aibyters-dashboards",
+  "page_name": "aibyters-dashboards",
+  "title": "AI Byters Dashboards",
+  "module": "AI Byters Charts",
+  "standard": "Yes",
+  "system_page": 0,
+  "roles": [{"role": "System Manager"}, {"role": "Desk User"}]
+}
