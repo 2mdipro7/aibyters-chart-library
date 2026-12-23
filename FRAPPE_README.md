@@ -41,7 +41,7 @@ All code retains its MIT license. The offering sells managed integration, update
 Package range: **Frappe 15.109+ and v16**, with the Python and Node versions required by that Frappe release. The app declares Python 3.10+ and ships a prebuilt renderer. Verification covers Frappe 16.61.0 and a narrower Frappe 15.109.0 Credit Union integration; other minors, Python versions and PostgreSQL are not yet qualified. See the [implementation evidence](docs/ENTERPRISE_IMPLEMENTATION.md). No pnpm installation is needed for site use. Windows developers should run Bench in Linux/WSL or containers.
 
 ```sh
-bench get-app --branch frappe-marketplace https://github.com/2mdipro7/aibyters-chart-library.git
+bench get-app --branch marketplace-app https://github.com/2mdipro7/aibyters-chart-library.git
 bench --site your-site clear-cache
 bench --site your-site install-app aibyters_charts
 bench build --apps aibyters_charts

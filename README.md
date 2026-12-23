@@ -188,7 +188,7 @@ Optional **ECharts GL, deck.gl, D3 and ELK** adapters support custom host integr
 Chart Studio declares **Frappe 15.109+ and v16** compatibility and ships its renderer with the app. Frappe 16.61.0 has the broadest test coverage; v15 integration qualification is in progress. It does not require ERPNext, pnpm or an AI-provider key for site use. Windows developers should run Bench in Linux, WSL or containers.
 
 ```sh
-bench get-app --branch frappe-marketplace https://github.com/2mdipro7/aibyters-chart-library.git
+bench get-app --branch marketplace-app https://github.com/2mdipro7/aibyters-chart-library.git
 bench --site your-site clear-cache
 bench --site your-site install-app aibyters_charts
 bench build --apps aibyters_charts

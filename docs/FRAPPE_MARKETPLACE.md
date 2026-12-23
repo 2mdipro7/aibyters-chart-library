@@ -29,3 +29,25 @@ The MIT license remains unchanged. Pricing and support terms are separate from r
 - [Desk Page API](https://docs.frappe.io/framework/user/en/api/page)
 
 These references require open-source, compatible apps and passing CI. Publication and pricing configuration are platform actions, not performed by this code change.
+
+## Publishing the installable app
+
+Bench and the Marketplace install from the `marketplace-app` branch, which holds only the
+standalone app written by `scripts/frappe/export-app.mjs`: the Python package with prebuilt
+assets, `pyproject.toml`, the README and the licence. The library workspace stays on
+`frappe-marketplace`. Never install the workspace branch on a Bench: its lockfile makes Bench
+run a full Node install that the app does not need.
+
+Publish after CI is green on `frappe-marketplace`:
+
+```sh
+git clone --branch marketplace-app https://github.com/2mdipro7/aibyters-chart-library.git /tmp/publish/aibyters_charts
+find /tmp/publish/aibyters_charts -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+node scripts/frappe/export-app.mjs /tmp/export/aibyters_charts
+cp -R /tmp/export/aibyters_charts/. /tmp/publish/aibyters_charts/
+git -C /tmp/publish/aibyters_charts add -A
+git -C /tmp/publish/aibyters_charts commit -m "Release from frappe-marketplace@$(git rev-parse --short HEAD)"
+git -C /tmp/publish/aibyters_charts push origin marketplace-app
+```
+
+For a Marketplace listing, the same tree can be pushed to a dedicated public repository.
