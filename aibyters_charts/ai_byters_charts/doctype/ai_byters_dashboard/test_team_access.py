@@ -151,9 +151,12 @@ class TestDashboardTeamAccess(FrappeTestCase):
         current = dash.get_dashboard(name)
         config = current["config"]
         config["title"] = "Versioned team edit"
-        # v16 Document._save defaults ignore_version=frappe.in_test. Exercise the
-        # API with the deployed value so the native Version path actually runs.
-        with patch.object(frappe, "in_test", False, create=True):
+        # Saves skip Version rows while tests run: v16 reads frappe.in_test, v15 reads
+        # frappe.flags.in_test. Exercise the API with the deployed value so the native
+        # Version path actually runs.
+        deployed = (patch.object(frappe, "in_test", False) if hasattr(frappe, "in_test")
+                    else patch.dict(frappe.flags, {"in_test": False}))
+        with deployed:
             dash.save_dashboard(config, name, current["modified"])
         versions = sharing.list_revisions(name)
         self.assertTrue(versions)

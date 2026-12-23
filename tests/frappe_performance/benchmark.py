@@ -205,7 +205,7 @@ class Benchmark:
         user_count = 20 if self.args.rows == 100000 else 3
         for i in range(user_count + 1):
             self.gate()
-            user, password = f'ab-perf-{run}-{i}@example.invalid', secrets.token_urlsafe(28)
+            user, password = f'ab-perf-{run}-{i}@example.test', secrets.token_urlsafe(28)
             self.m['users'].append(user)
             self.write_manifest()
             scope = 'denied' if i == user_count else 'both' if i == 0 else 'A' if i % 2 else 'B'

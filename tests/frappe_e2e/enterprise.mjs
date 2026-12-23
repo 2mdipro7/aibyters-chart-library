@@ -12,7 +12,7 @@ const panel={id:'enterprise_test',title:'Enterprise test total',description:'',k
 try{
  await b.send('Page.navigate',{url:b.base+'/app/aibyters-dashboard-builder'});
  await b.wait(`!!window.frappe && !!document.querySelector('.db')`);
- const tag=Date.now().toString(36);fixtureSource=`AI Byters Enterprise ${tag}`;fixtureRole=`Enterprise Viewer ${tag}`;fixtureUser=`enterprise-${tag}@example.invalid`;
+ const tag=Date.now().toString(36);fixtureSource=`AI Byters Enterprise ${tag}`;fixtureRole=`Enterprise Viewer ${tag}`;fixtureUser=`enterprise-${tag}@example.test`;
  await api('frappe.client.insert',{doc:{doctype:'Role',role_name:fixtureRole,desk_access:1}});createdRole=true;
  await api('frappe.client.insert',{doc:{doctype:'User',email:fixtureUser,first_name:'Enterprise test viewer',enabled:1,user_type:'System User',send_welcome_email:0,new_password:process.env.FRAPPE_TEST_PASSWORD,roles:[{role:'Desk User'},{role:fixtureRole}]}});createdUser=true;
  await api('frappe.client.insert',{doc:{doctype:'DocType',name:fixtureSource,module:'AI Byters Charts',custom:1,autoname:'field:label',fields:[{fieldname:'label',label:'Label',fieldtype:'Data',reqd:1},{fieldname:'amount',label:'Revenue',fieldtype:'Currency'},{fieldname:'category',label:'Category',fieldtype:'Data'},{fieldname:'observed_on',label:'Observation date',fieldtype:'Date'}],permissions:[{role:'System Manager',read:1,write:1,create:1,delete:1},{role:fixtureRole,read:1}]}});createdSource=true;
