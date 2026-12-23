@@ -48,7 +48,10 @@ jobs:
           bench set-config -g redis_queue redis://127.0.0.1:6379/1
           bench set-config -g redis_socketio redis://127.0.0.1:6379/2
           bench new-site charts.localhost --db-host 127.0.0.1 --no-mariadb-socket --mariadb-root-password test-only --admin-password test-only
-          bench get-app --soft-link --skip-assets "$GITHUB_WORKSPACE"
+          # Install the standalone export, exactly what a Bench user receives. The library
+          # workspace root would make Bench run a full pnpm install it does not need.
+          (cd "$GITHUB_WORKSPACE" && node scripts/frappe/export-app.mjs /tmp/app-export/aibyters_charts --git)
+          bench get-app --skip-assets /tmp/app-export/aibyters_charts
           bench --site charts.localhost install-app aibyters_charts
           bench build
           bench --site charts.localhost migrate
@@ -146,7 +149,10 @@ jobs:
           bench set-config -g redis_queue redis://127.0.0.1:6379/1
           bench set-config -g redis_socketio redis://127.0.0.1:6379/2
           bench new-site charts.localhost --db-host 127.0.0.1 --no-mariadb-socket --mariadb-root-password test-only --admin-password test-only
-          bench get-app --soft-link --skip-assets "$GITHUB_WORKSPACE"
+          # Install the standalone export, exactly what a Bench user receives. The library
+          # workspace root would make Bench run a full pnpm install it does not need.
+          (cd "$GITHUB_WORKSPACE" && node scripts/frappe/export-app.mjs /tmp/app-export/aibyters_charts --git)
+          bench get-app --skip-assets /tmp/app-export/aibyters_charts
           bench --site charts.localhost install-app aibyters_charts
           bench --site charts.localhost migrate
           bench --site charts.localhost set-config allow_tests true
